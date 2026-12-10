@@ -441,10 +441,7 @@ if (!window.L) {
   throw new Error('Leaflet not loaded');
 }
 const map = L.map('map', { zoomControl: false }).setView(START_VIEW.center, START_VIEW.zoom);
-const carto = s => L.tileLayer(`https://{s}.basemaps.cartocdn.com/${s}/{z}/{x}/{y}{r}.png`, {
-  maxZoom: 20, subdomains: 'abcd',
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
-});
+const carto = s => L.tileLayer(`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, {
 const LAYERS = {
   light: carto('rastertiles/voyager'), dark: carto('dark_all'),
   sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' }),
