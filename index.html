@@ -186,7 +186,7 @@
   .it .dist{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .empty{padding:48px 28px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
   .empty svg{margin:0 auto 12px;opacity:.5}
-  .opts{margin:4px 16px 0;border-radius:18px;background:var(--faint);padding:2px 14px}
+  .opts{margin:0 16px;border-radius:18px;background:var(--faint);padding:2px 14px}
   .opt{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer}
   .opt+.opt{border-top:1px solid var(--line)}
   .opt>svg{color:var(--muted)}
@@ -197,6 +197,13 @@
   .sw2::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
   .sw2:checked{background:#34c759}
   .sw2:checked::after{transform:translateX(20px)}
+  .set{flex:1;overflow:auto;padding:0 0 16px}
+  .set .gh{padding:18px 20px 8px}
+  .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+  .stl{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--muted)}
+  .stl .pv{width:100%;aspect-ratio:1.15;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .15s}
+  .stl.on{color:var(--fg)}
+  .stl.on .pv{box-shadow:0 0 0 3px var(--blue)}
   .foot{padding:10px 16px 16px}
   .foot .primary{width:100%}
   #more{position:absolute;top:62px;right:14px;z-index:5;width:250px;border-radius:18px;padding:6px;background:var(--raised);box-shadow:0 12px 40px rgba(0,0,0,.22);border:1px solid var(--line);animation:drop .18s ease}
@@ -254,7 +261,6 @@
 
 <div id="fabs">
   <div class="zoomgrp glass"><button id="zin" title="Przybliż"></button><button id="zout" title="Oddal"></button></div>
-  <button class="fab glass" id="layerBtn" title="Styl mapy"></button>
   <button class="fab glass" id="locBtn" title="Moja lokalizacja"></button>
 </div>
 
@@ -275,14 +281,10 @@
       <button class="mi" id="resetBtn"><span data-i="reset"></span>Wczytaj z repozytorium</button>
     </div>
   </div>
-  <div class="tabs"><button data-tab="places" class="on">Miejsca</button><button data-tab="cats">Kategorie</button></div>
+  <div class="tabs"><button data-tab="places" class="on">Miejsca</button><button data-tab="cats">Kategorie</button><button data-tab="settings">Ustawienia</button></div>
 
   <section class="view" id="vPlaces">
     <div id="list"></div>
-    <div class="opts">
-      <label class="opt"><span data-i="star"></span><span class="ot"><b>Punkty na mapie</b><small>Sklepy, restauracje, atrakcje</small></span><input type="checkbox" id="optPoi" class="sw2"></label>
-      <label class="opt"><span data-i="moon"></span><span class="ot"><b>Ciemna mapa</b><small>Gdy telefon jest w trybie ciemnym</small></span><input type="checkbox" id="optDark" class="sw2"></label>
-    </div>
     <div class="foot"><button class="primary" id="addBtn"><span data-i="plus"></span>Dodaj miejsce</button></div>
   </section>
 
@@ -293,6 +295,17 @@
       <input id="newCat" placeholder="Nowa kategoria" maxlength="30" enterkeyhint="done">
       <button class="primary">Dodaj</button>
     </form>
+  </section>
+  <section class="view" id="vSettings" hidden>
+    <div class="set">
+      <div class="gh">Styl mapy</div>
+      <div class="styles" id="styleSeg"></div>
+      <div class="gh">Wyświetlanie</div>
+      <div class="opts">
+      <label class="opt"><span data-i="star"></span><span class="ot"><b>Punkty na mapie</b><small>Sklepy, restauracje, atrakcje</small></span><input type="checkbox" id="optPoi" class="sw2"></label>
+      <label class="opt"><span data-i="moon"></span><span class="ot"><b>Ciemna mapa</b><small>Gdy telefon jest w trybie ciemnym</small></span><input type="checkbox" id="optDark" class="sw2"></label>
+      </div>
+    </div>
   </section>
   <input type="file" id="file" accept=".json,.geojson,application/json" hidden>
 </nav>
@@ -410,7 +423,6 @@ $('#moreBtn').innerHTML = svg('more', 20);
 $('#closeMenu').innerHTML = svg('x', 18);
 $('#sClear').innerHTML = svg('x', 17);
 $('#zin').innerHTML = svg('plus', 20); $('#zout').innerHTML = svg('minus', 20);
-$('#layerBtn').innerHTML = svg('layers', 21);
 
 /* ---------- blokada zoomu strony ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -556,12 +568,22 @@ function applyStyle() {
 }
 document.body.classList.toggle('darkmap', useDark() || styleMode === 'sat');
 darkMQ.addEventListener?.('change', applyStyle);
-$('#layerBtn').onclick = () => {
-  const order = Object.keys(STYLES);
-  styleMode = order[(order.indexOf(styleMode) + 1) % order.length];
-  try { localStorage.setItem(STYLE_KEY, styleMode); } catch {}
-  applyStyle(); toast(STYLES[styleMode].name);
+const STYLE_PREVIEW = {
+  map: 'linear-gradient(135deg,#f2efe9 0 45%,#cfe3c4 45% 60%,#f2efe9 60%),linear-gradient(#fff,#fff)',
+  minimal: 'linear-gradient(135deg,#f5f5f3 0 48%,#e3e3e0 48% 54%,#f5f5f3 54%)',
+  sat: 'radial-gradient(circle at 30% 30%,#5f7a4a,#2f4630 60%,#1f2d22)',
 };
+function renderStyleSeg() {
+  $('#styleSeg').innerHTML = Object.entries(STYLES).map(([k, v]) =>
+    `<button class="stl ${k === styleMode ? 'on' : ''}" data-k="${k}"><span class="pv" style="background:${STYLE_PREVIEW[k]}"></span>${v.name}</button>`).join('');
+}
+$('#styleSeg').addEventListener('click', e => {
+  const k = e.target.closest('.stl')?.dataset.k; if (!k || k === styleMode) return;
+  styleMode = k;
+  try { localStorage.setItem(STYLE_KEY, styleMode); } catch {}
+  applyStyle(); renderStyleSeg();
+});
+renderStyleSeg();
 $('#zin').onclick = () => map.zoomIn();
 $('#zout').onclick = () => map.zoomOut();
 const updLabels = () => $('#map').classList.toggle('lbls', map.getZoom() >= 13.5);
@@ -987,6 +1009,7 @@ function setTab(t) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#vPlaces').hidden = t !== 'places';
   $('#vCats').hidden = t !== 'cats';
+  $('#vSettings').hidden = t !== 'settings';
 }
 function openMenu() { closeSearch(); $('#more').hidden = true; $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); }
 function closeMenu() { $('#more').hidden = true; $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); document.activeElement?.blur(); }
