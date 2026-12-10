@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Miejsca">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
 <title>Miejsca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='10' fill='%234f7cff'/><circle cx='16' cy='16' r='4' fill='white'/></svg>">
@@ -15,22 +15,24 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script>window.maplibregl||document.write('<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"><script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>')</script>
 <style>
   :root{
-    --bg:#f7f7f5; --glass:rgba(255,255,255,.82); --solid:#fff;
-    --fg:#0f0f10; --muted:#77777d; --faint:rgba(15,15,16,.05); --line:rgba(15,15,16,.08);
-    --blue:#0a84ff; --danger:#e5484d; --shadow:0 1px 2px rgba(0,0,0,.05),0 12px 40px rgba(0,0,0,.12);
-    --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+    --bg:#f4f4f2; --glass:rgba(255,255,255,.86); --solid:#fff; --raised:#fff;
+    --fg:#0f0f10; --muted:#74747a; --faint:rgba(15,15,16,.055); --line:rgba(15,15,16,.08);
+    --blue:#0a84ff; --danger:#e5484d;
+    --shadow:0 1px 2px rgba(0,0,0,.06),0 8px 28px rgba(0,0,0,.12);
+    --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sheet:0px;
+    --ease:cubic-bezier(.2,.8,.2,1);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0c0c0e; --glass:rgba(24,24,27,.8); --solid:#18181b;
-      --fg:#f2f2f3; --muted:#8e8e96; --faint:rgba(255,255,255,.06); --line:rgba(255,255,255,.09);
-      --danger:#ff6369; --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 40px rgba(0,0,0,.5);
+      --bg:#0c0c0e; --glass:rgba(28,28,31,.84); --solid:#18181b; --raised:#222226;
+      --fg:#f2f2f3; --muted:#8e8e96; --faint:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
+      --danger:#ff6369; --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 28px rgba(0,0,0,.5);
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -38,79 +40,148 @@
   body{font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"cv11","ss01";color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   input,textarea{-webkit-user-select:text;user-select:text;font:inherit;font-size:16px;color:inherit}
   button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  a{color:inherit}
   svg{display:block;flex:none}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
   #map{position:fixed;inset:0;background:var(--bg)}
-  body.picking .maplibregl-canvas{cursor:crosshair}
-  .maplibregl-ctrl-attrib{font-size:10px;margin-bottom:var(--sb)!important}
-  .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .maplibregl-ctrl-bottom-left{margin-bottom:var(--sb)}
+  .maplibregl-ctrl-attrib{font-size:10px}
+  .glass{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow)}
 
   .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--muted);position:relative;transition:background .15s,color .15s}
-  .ib:hover{background:var(--faint);color:var(--fg)}
-  .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:#f5a524;box-shadow:0 0 0 2px var(--solid)}
-  .primary{height:48px;border-radius:14px;background:var(--fg);color:var(--solid);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:opacity .15s,transform .1s}
-  .primary:active{transform:scale(.98);opacity:.9}
-  .chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:500;background:var(--faint);color:var(--muted);white-space:nowrap;transition:.15s}
+  .ib:hover,.ib:active{background:var(--faint);color:var(--fg)}
+  .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#f5a524;box-shadow:0 0 0 2px var(--solid)}
+  .primary{height:50px;border-radius:16px;background:var(--fg);color:var(--solid);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .12s,opacity .12s}
+  .primary:active{transform:scale(.97);opacity:.9}
+  .primary.blue{background:var(--blue);color:#fff}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;background:var(--faint);color:var(--muted);white-space:nowrap;transition:.15s;flex:none}
   .chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
   .chip.on{background:var(--fg);color:var(--solid)}
-  .chip.add{background:none;border:1px dashed var(--line)}
-  .chip .n{opacity:.55;font-variant-numeric:tabular-nums}
+  .chip.add{background:none;box-shadow:inset 0 0 0 1px var(--line)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .newcat{display:inline-flex;gap:6px;align-items:center}
-  .newcat input{height:34px;width:150px;border:1px solid var(--line);border-radius:999px;padding:0 13px;background:var(--solid);outline:0}
+  .newcat input{height:36px;width:150px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:0 14px;background:var(--solid);outline:0}
 
-  /* ---------- przyciski na mapie ---------- */
-  .tl{position:fixed;top:calc(var(--st) + 12px);left:12px;z-index:10;display:flex;gap:8px;align-items:center}
-  .fab{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:var(--fg);position:relative}
-  .fab .dot{top:11px;right:11px}
-  #filterPill{height:40px;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;font-size:14px;font-weight:500}
-  #filterPill i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-  #filterPill .ib{width:28px;height:28px;border-radius:50%}
-  #ctl{position:fixed;top:calc(var(--st) + 12px);right:12px;z-index:10;border-radius:16px;padding:4px;display:flex;flex-direction:column;gap:2px}
-  #ctl .ib{color:var(--fg);width:40px;height:40px}
-  #ctl hr{border:0;height:1px;background:var(--line);margin:2px 7px}
+  /* ---------- góra: menu + wyszukiwarka + filtry ---------- */
+  #top{position:fixed;top:calc(var(--st) + 10px);left:10px;right:10px;z-index:30;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  #top>*{pointer-events:auto}
+  @media (min-width:761px){#top{right:auto;width:420px;top:14px;left:14px}}
+  .bar{display:flex;gap:8px}
+  #menuBtn{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;flex:none;position:relative}
+  #menuBtn .dot{top:12px;right:12px}
+  .sp{flex:1;height:52px;border-radius:18px;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;color:var(--muted);min-width:0}
+  .sp input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--fg);font-weight:500}
+  .sp input::placeholder{color:var(--muted);font-weight:400}
+  #sClear{width:34px;height:34px;border-radius:50%}
+  #chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:2px 10px 6px}
+  #chips::-webkit-scrollbar{display:none}
+  #chips .chip{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow);color:var(--fg)}
+  #chips .chip.on{background:var(--fg);color:var(--solid)}
+  body.searching #chips{display:none}
+
+  #sr{border-radius:22px;max-height:min(62vh,520px);overflow:auto;padding:6px;display:none;animation:drop .2s var(--ease)}
+  body.searching #sr{display:block}
+  @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+  .sh{font-size:12px;font-weight:600;color:var(--muted);padding:10px 12px 4px}
+  .sri{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;text-align:left}
+  .sri:active,.sri:hover{background:var(--faint)}
+  .sri .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--faint);color:var(--fg);flex:none}
+  .sri .ic.c{background:color-mix(in srgb,var(--c) 16%,transparent)}
+  .sri .ic.c i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+  .sri .ic.blue{background:rgba(10,132,255,.14);color:var(--blue)}
+  .sri .tx{min-width:0;flex:1}
+  .sri .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sri .a{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srh{font-size:13px;color:var(--muted);padding:8px 12px 10px}
+
+  /* ---------- przyciski prawy dół ---------- */
+  #fabs{position:fixed;right:12px;bottom:calc(var(--sb) + 22px + var(--sheet));z-index:15;display:flex;flex-direction:column;gap:10px;transition:bottom .32s var(--ease)}
+  .fab{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:var(--fg)}
+  .fab:active{transform:scale(.94)}
   #locBtn.on{color:var(--blue)}
-  #locBtn.follow{color:#fff;background:var(--blue)}
-  @media (pointer:coarse){#zin,#zout,#ctl hr{display:none}}
+  #locBtn.follow{background:var(--blue);color:#fff}
+  .zoomgrp{border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+  .zoomgrp button{width:52px;height:46px;display:grid;place-items:center;color:var(--fg)}
+  .zoomgrp button+button{border-top:1px solid var(--line)}
+  @media (pointer:coarse){.zoomgrp{display:none}}
+  @media (min-width:761px){#fabs{right:14px;bottom:28px}}
 
   /* ---------- pinezki ---------- */
-  .mk{width:28px;height:28px;display:grid;place-items:center;isolation:isolate;cursor:pointer}
-  .mk::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.3);transition:all .2s cubic-bezier(.3,1.5,.6,1)}
-  .mk.sel::before{width:18px;height:18px;box-shadow:0 0 0 4px #fff,0 6px 18px rgba(0,0,0,.35)}
+  .mk{width:30px;height:30px;display:grid;place-items:center;isolation:isolate;cursor:pointer}
+  .mk::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.32);transition:all .2s cubic-bezier(.3,1.5,.6,1)}
+  .mk.sel::before{width:20px;height:20px;box-shadow:0 0 0 4px #fff,0 6px 18px rgba(0,0,0,.35)}
   .mk.sel::after{content:"";position:absolute;inset:-12px;border-radius:50%;background:var(--c);z-index:-1;animation:pulse 2.2s ease-out infinite}
   @keyframes pulse{from{transform:scale(.3);opacity:.5}to{transform:scale(1.5);opacity:0}}
-  .lbl{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--fg);color:var(--solid);font:600 12.5px Inter,sans-serif;padding:5px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none}
+  .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:-3px;font:600 12px/1.2 Inter,sans-serif;color:#1d1d1f;white-space:nowrap;pointer-events:none;display:none;
+      text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+  body.darkmap .nm{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 4px #000}
+  #map.lbls .nm{display:block}
+  .lbl{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--fg);color:var(--solid);font:600 13px Inter,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.22);pointer-events:none}
+  .tmp{width:34px;height:44px;cursor:grab}
+  .tmp svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:bounce .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes bounce{from{transform:translateY(-24px);opacity:0}}
   .me{width:0;height:0}
-  .me .acc{position:absolute;left:50%;top:50%;border-radius:50%;background:rgba(10,132,255,.14);border:1px solid rgba(10,132,255,.3);transform:translate(-50%,-50%);transition:width .3s,height .3s;pointer-events:none}
-  .me .pt{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .me .acc{position:absolute;left:50%;top:50%;border-radius:50%;background:rgba(10,132,255,.13);border:1px solid rgba(10,132,255,.28);transform:translate(-50%,-50%);transition:width .3s,height .3s;pointer-events:none}
+  .me .pt{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--blue);border:3.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer}
 
-  /* ---------- menu ---------- */
-  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  /* ---------- dolny panel ---------- */
+  #sheet{position:fixed;left:50%;bottom:16px;width:min(520px,calc(100% - 32px));transform:translateX(-50%);z-index:20;border-radius:28px;max-height:72vh;display:flex;flex-direction:column;overflow:hidden;background:var(--raised);box-shadow:0 -2px 30px rgba(0,0,0,.14);animation:sheetIn .34s var(--ease)}
+  @keyframes sheetIn{from{transform:translate(-50%,40px);opacity:0}}
+  @media (max-width:760px){
+    #sheet{left:0;right:0;bottom:0;width:auto;transform:none;border-radius:28px 28px 0 0;padding-bottom:var(--sb);animation-name:sheetInM}
+    @keyframes sheetInM{from{transform:translateY(100%)}}
+  }
+  .grab{padding:8px 0 0;touch-action:none}
+  .grab::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
+  .sbody{padding:8px 20px 20px;overflow:auto}
+  .shead{display:flex;align-items:flex-start;gap:14px}
+  .hav{width:52px;height:52px;border-radius:17px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+  .hav i{width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--raised)}
+  .htx{flex:1;min-width:0}
+  .kick{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--c);height:24px;border-radius:8px}
+  .kick.plain{color:var(--muted)}
+  .htx h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
+  .addr{color:var(--muted);margin:4px 0 0;font-size:14.5px}
+  .shead .ib{margin:-4px -8px 0 0;background:var(--faint);border-radius:50%;width:34px;height:34px}
+  #catPick{margin:14px 0 0}
+  .acts{display:flex;gap:8px;margin:18px 0 6px}
+  .acts .primary{flex:1}
+  .sq{width:50px;height:50px;border-radius:16px;background:var(--faint);display:grid;place-items:center;flex:none;transition:transform .12s}
+  .sq:active{transform:scale(.94)}
+  .rows{margin-top:10px;border-radius:18px;background:var(--faint);padding:2px 14px}
+  .row{display:flex;gap:12px;padding:12px 0;align-items:flex-start}
+  .row+.row{border-top:1px solid var(--line)}
+  .row svg{color:var(--muted);margin-top:3px}
+  .row .v{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+  .row a{text-decoration:none;color:var(--blue)}
+  .coords{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+
+  /* ---------- menu boczne ---------- */
+  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
   #scrim.open{opacity:1;pointer-events:auto}
-  #drawer{position:fixed;top:0;left:0;bottom:0;width:min(380px,90vw);z-index:50;display:flex;flex-direction:column;border-radius:0 26px 26px 0;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:var(--st) 0 var(--sb);background:var(--solid);box-shadow:var(--shadow)}
+  #drawer{position:fixed;top:0;left:0;bottom:0;width:min(390px,90vw);z-index:50;display:flex;flex-direction:column;border-radius:0 28px 28px 0;transform:translateX(-105%);transition:transform .34s var(--ease);padding:var(--st) 0 var(--sb);background:var(--raised);box-shadow:var(--shadow)}
   #drawer.open{transform:none}
-  @media (min-width:761px){#drawer{top:12px;left:12px;bottom:12px;border-radius:24px;padding:0}}
+  @media (min-width:761px){#drawer{top:12px;left:12px;bottom:12px;border-radius:26px;padding:0}}
   .dtop{display:flex;align-items:center;justify-content:space-between;padding:20px 14px 14px 22px;position:relative}
-  .dtop h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+  .dtop h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.035em;line-height:1.1}
   .dtop .sub{font-size:13px;color:var(--muted);margin-top:3px}
-  .dtop .btns{display:flex;gap:2px}
-  .tabs{display:flex;margin:0 16px 4px;padding:3px;border-radius:13px;background:var(--faint)}
-  .tabs button{flex:1;height:34px;border-radius:10px;font-size:14px;font-weight:500;color:var(--muted);transition:.2s}
+  .dtop .btns{display:flex;gap:4px}
+  .dtop .btns .ib{background:var(--faint);border-radius:50%;width:36px;height:36px}
+  .tabs{display:flex;margin:0 16px 4px;padding:3px;border-radius:14px;background:var(--faint)}
+  .tabs button{flex:1;height:36px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted);transition:.2s}
   .tabs button.on{background:var(--solid);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  @media (prefers-color-scheme: dark){.tabs button.on{background:rgba(255,255,255,.12)}}
+  @media (prefers-color-scheme: dark){.tabs button.on{background:rgba(255,255,255,.13)}}
   .view{display:flex;flex-direction:column;flex:1;min-height:0}
-  .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:13px;background:var(--faint);color:var(--muted);margin:12px 16px 0}
-  .search input{flex:1;border:0;outline:0;background:none;color:var(--fg);min-width:0}
-  .search input::placeholder{color:var(--muted)}
-  .filters{display:flex;gap:6px;padding:10px 16px 2px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .filters::-webkit-scrollbar{display:none}
+  .dsearch{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:14px;background:var(--faint);color:var(--muted);margin:12px 16px 4px}
+  .dsearch input{flex:1;border:0;outline:0;background:none;color:var(--fg);min-width:0}
+  .dsearch input::placeholder{color:var(--muted)}
   #list{flex:1;overflow:auto;padding:4px 8px 8px;min-height:0;-webkit-overflow-scrolling:touch}
-  .gh{font-size:12px;font-weight:500;color:var(--muted);padding:16px 12px 4px}
-  .it{width:100%;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;text-align:left}
+  .gh{font-size:12px;font-weight:600;color:var(--muted);padding:16px 12px 4px}
+  .it{width:100%;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;text-align:left}
   .it:hover,.it:active{background:var(--faint)}
-  .av{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent)}
+  .av{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent)}
   .av i{width:11px;height:11px;border-radius:50%;background:var(--c)}
   .it .tx{min-width:0;flex:1}
   .it .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -120,106 +191,67 @@
   .empty svg{margin:0 auto 12px;opacity:.5}
   .foot{padding:10px 16px 16px}
   .foot .primary{width:100%}
-
-  #more{position:absolute;top:62px;right:14px;z-index:5;width:240px;border-radius:16px;padding:6px;background:var(--solid);box-shadow:0 12px 40px rgba(0,0,0,.2);border:1px solid var(--line);animation:pop .18s ease}
-  .mi{width:100%;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:11px;text-align:left;font-weight:500;font-size:14px}
+  #more{position:absolute;top:62px;right:14px;z-index:5;width:250px;border-radius:18px;padding:6px;background:var(--raised);box-shadow:0 12px 40px rgba(0,0,0,.22);border:1px solid var(--line);animation:drop .18s ease}
+  .mi{width:100%;display:flex;align-items:center;gap:12px;height:46px;padding:0 12px;border-radius:12px;text-align:left;font-weight:500;font-size:14px}
   .mi:hover,.mi:active{background:var(--faint)}
   .mi svg{color:var(--muted)}
   .mi .dot{position:static;margin-left:auto;box-shadow:none}
-
   #catList{flex:1;overflow:auto;padding:8px 16px}
-  .crow{display:flex;align-items:center;gap:12px;padding:6px 0}
-  .sw{width:34px;height:34px;border-radius:12px;background:var(--c);flex:none}
-  .crow input{flex:1;min-width:0;height:42px;border:0;border-radius:12px;background:var(--faint);padding:0 12px;outline:0;font-weight:500}
+  .crow{display:flex;align-items:center;gap:12px;padding:5px 0}
+  .sw{width:40px;height:40px;border-radius:14px;background:var(--c);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .crow input{flex:1;min-width:0;height:44px;border:0;border-radius:14px;background:var(--faint);padding:0 14px;outline:0;font-weight:500}
   .crow input:focus{background:var(--solid);box-shadow:inset 0 0 0 1px var(--line)}
   .crow .n{color:var(--muted);font-size:13px;min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
-  .crow .ib{width:34px;height:34px}
+  .crow .ib{width:36px;height:36px}
   .note{font-size:12.5px;color:var(--muted);padding:12px 18px 0}
   .addcat{display:flex;gap:8px;padding:10px 16px 16px}
-  .addcat input{flex:1;min-width:0;height:48px;border:0;border-radius:14px;background:var(--faint);padding:0 14px;outline:0}
-  .addcat .primary{padding:0 20px}
+  .addcat input{flex:1;min-width:0;height:50px;border:0;border-radius:16px;background:var(--faint);padding:0 16px;outline:0}
+  .addcat .primary{padding:0 22px}
 
-  /* ---------- dolny panel ---------- */
-  #sheet{position:fixed;left:50%;bottom:16px;width:min(520px,calc(100% - 32px));transform:translateX(-50%);z-index:20;border-radius:26px;max-height:70vh;display:flex;flex-direction:column;overflow:hidden;animation:sheetIn .32s cubic-bezier(.2,.9,.25,1.05)}
-  @keyframes sheetIn{from{transform:translate(-50%,40px);opacity:0}}
-  @media (max-width:760px){
-    #sheet{left:0;right:0;bottom:0;width:auto;transform:none;border-radius:26px 26px 0 0;border-bottom:0;padding-bottom:var(--sb);animation-name:sheetInM}
-    @keyframes sheetInM{from{transform:translateY(100%)}}
-  }
-  .grab{padding:8px 0 2px;touch-action:none}
-  .grab::before{content:"";display:block;width:38px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
-  .sbody{padding:4px 20px 20px;overflow:auto}
-  .shead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
-  .kick{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);height:32px;padding:0 10px;margin-left:-10px;border-radius:999px}
-  .kick:active{background:var(--faint)}
-  .kick i{width:9px;height:9px;border-radius:50%;background:var(--c)}
-  #catPick{margin:6px 0 4px}
-  .sbody h2{margin:2px 0 2px;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
-  .addr{color:var(--muted);margin:0}
-  .acts{display:flex;gap:8px;margin:18px 0 12px}
-  .acts .primary{flex:1}
-  .sq{width:48px;height:48px;border-radius:14px;background:var(--faint);display:grid;place-items:center;color:inherit;flex:none}
-  .sq:active{background:var(--line)}
-  .row{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
-  .row svg{color:var(--muted);margin-top:3px}
-  .row .v{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
-  .row a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
-  .coords{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
-
-  /* ---------- wybór miejsca, podpowiedź, formularz, toast ---------- */
-  #pick{position:fixed;top:calc(var(--st) + 12px);left:50%;transform:translateX(-50%);z-index:30;width:min(440px,calc(100% - 24px));border-radius:18px;padding:6px}
-  #pick .search{margin:0;background:none}
-  #pick .help{font-size:13px;color:var(--muted);padding:0 12px 6px}
-  #results button{width:100%;display:block;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px}
-  #results button:active{background:var(--faint)}
-  #results .muted{padding:10px 12px;font-size:14px;color:var(--muted)}
-  #hint{position:fixed;left:50%;bottom:calc(var(--sb) + 28px);transform:translateX(-50%);z-index:9;border-radius:999px;padding:11px 18px;font-size:14px;color:var(--muted);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
-
-  dialog{border:0;padding:0;border-radius:24px;width:min(440px,calc(100% - 24px));max-height:calc(100% - var(--st) - 24px);background:var(--solid);color:var(--fg);box-shadow:0 24px 80px rgba(0,0,0,.25)}
-  dialog[open]{animation:pop .2s cubic-bezier(.2,.9,.3,1.2)}
-  @keyframes pop{from{opacity:0;transform:scale(.96)}}
-  dialog::backdrop{background:rgba(0,0,0,.3)}
-  dialog form{padding:22px}
-  dialog h2{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+  /* ---------- formularz, podpowiedź, toast ---------- */
+  dialog{border:0;padding:0;border-radius:28px;width:min(440px,calc(100% - 20px));max-height:calc(100% - var(--st) - 24px);background:var(--raised);color:var(--fg);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+  dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pop{from{opacity:0;transform:scale(.95)}}
+  dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
+  dialog form{padding:24px 22px 20px}
+  dialog h2{margin:0 0 18px;font-size:22px;font-weight:700;letter-spacing:-.03em}
   .fld{display:block;margin-bottom:16px}
-  .fld>span{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:6px}
-  .fld input,.fld textarea{width:100%;border:1px solid transparent;border-radius:13px;background:var(--faint);padding:11px 13px;outline:0;resize:vertical}
-  .fld input:focus,.fld textarea:focus{border-color:var(--line);background:var(--solid)}
-  .dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
-  .ghost{height:46px;padding:0 18px;border-radius:13px;font-weight:500;color:var(--muted)}
-  .dfoot .primary{padding:0 24px;height:46px}
+  .fld>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:7px}
+  .fld input,.fld textarea{width:100%;border:0;border-radius:14px;background:var(--faint);padding:13px 14px;outline:0;resize:vertical}
+  .fld input:focus,.fld textarea:focus{background:var(--solid);box-shadow:inset 0 0 0 1.5px var(--fg)}
+  .dfoot{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .dfoot .sp1{flex:1}
+  .ghost{height:48px;padding:0 18px;border-radius:15px;font-weight:600;color:var(--muted)}
+  .ghost:active{background:var(--faint)}
+  .ghost.danger{color:var(--danger);padding:0 6px}
+  .dfoot .primary{padding:0 26px;height:48px}
 
-  #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 28px);transform:translate(-50%,8px);background:var(--fg);color:var(--solid);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;z-index:100;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+  #hint{position:fixed;left:12px;bottom:calc(var(--sb) + 26px);z-index:9;border-radius:18px;padding:12px 16px;font-size:14px;color:var(--muted);max-width:calc(100% - 90px);line-height:1.4}
+  #toast{position:fixed;left:50%;top:calc(var(--st) + 120px);transform:translate(-50%,-8px);background:var(--fg);color:var(--solid);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:100;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.2)}
   #toast.show{opacity:1;transform:translate(-50%,0)}
-  body.menu-open #toast,body.sheet-open #toast,body.sheet-open #hint{bottom:auto;top:calc(var(--st) + 72px)}
 </style>
 </head>
 <body>
 
 <div id="map"></div>
 
-<div class="tl">
-  <button id="menuBtn" class="fab glass" aria-label="Menu"></button>
-  <div id="filterPill" class="glass" hidden></div>
+<div id="top">
+  <div class="bar">
+    <button id="menuBtn" class="glass" aria-label="Menu"></button>
+    <label class="sp glass"><span data-i="search"></span><input id="sq" placeholder="Szukaj lub wklej link Google Maps" autocomplete="off" enterkeyhint="search"><button class="ib" id="sClear" hidden aria-label="Wyczyść"></button></label>
+  </div>
+  <div id="chips"></div>
+  <div id="sr" class="glass"></div>
 </div>
 
-<div id="ctl" class="glass">
-  <button class="ib" id="zin" title="Przybliż"></button>
-  <button class="ib" id="zout" title="Oddal"></button>
-  <hr>
-  <button class="ib" id="locBtn" title="Moja lokalizacja"></button>
-  <button class="ib" id="layerBtn" title="Styl mapy"></button>
+<div id="fabs">
+  <div class="zoomgrp glass"><button id="zin" title="Przybliż"></button><button id="zout" title="Oddal"></button></div>
+  <button class="fab glass" id="layerBtn" title="Styl mapy"></button>
+  <button class="fab glass" id="locBtn" title="Moja lokalizacja"></button>
 </div>
 
 <div id="hint" class="glass" hidden></div>
-
-<div id="pick" class="glass" hidden>
-  <div class="search"><span data-i="search"></span><input id="geoq" placeholder="Wpisz adres…" autocomplete="off" enterkeyhint="search"><button class="ib" id="cancelPick" title="Anuluj"></button></div>
-  <div class="help" id="pickHelp">…albo stuknij w miejsce na mapie</div>
-  <div id="results"></div>
-</div>
-
-<aside id="sheet" class="glass" hidden></aside>
+<aside id="sheet" hidden></aside>
 
 <div id="scrim"></div>
 <nav id="drawer" aria-label="Menu">
@@ -238,8 +270,7 @@
   <div class="tabs"><button data-tab="places" class="on">Miejsca</button><button data-tab="cats">Kategorie</button></div>
 
   <section class="view" id="vPlaces">
-    <label class="search"><span data-i="search"></span><input id="q" type="search" placeholder="Szukaj" autocomplete="off"></label>
-    <div class="filters" id="filters"></div>
+    <label class="dsearch"><span data-i="search"></span><input id="q" type="search" placeholder="Szukaj w moich miejscach" autocomplete="off"></label>
     <div id="list"></div>
     <div class="foot"><button class="primary" id="addBtn"><span data-i="plus"></span>Dodaj miejsce</button></div>
   </section>
@@ -264,6 +295,8 @@
     <label class="fld"><span>Notatki</span><textarea name="notes" rows="3" placeholder="Godziny, kod do domofonu…"></textarea></label>
     <label class="fld"><span>Link</span><input name="url" placeholder="https://" inputmode="url" autocapitalize="off"></label>
     <div class="dfoot">
+      <button type="button" class="ghost danger" id="delBtn" hidden>Usuń</button>
+      <span class="sp1"></span>
       <button class="ghost" value="cancel" formnovalidate>Anuluj</button>
       <button class="primary" value="ok">Zapisz</button>
     </div>
@@ -275,7 +308,6 @@
 <script>
 /* =========================================================
    USTAWIENIA
-   Kategorie dodajesz i edytujesz w aplikacji (Menu → Kategorie).
    ========================================================= */
 const DEFAULT_CATS = [
   { id: 'praca',      label: 'Praca',      color: '#4f7cff' },
@@ -286,11 +318,10 @@ const DEFAULT_CATS = [
 const PALETTE = ['#4f7cff', '#22a06b', '#f5a524', '#f0506e', '#9b7bff', '#14b8c4', '#ff7a1a', '#e054c8', '#64748b', '#a3b81a'];
 const START_VIEW = { center: [21.0122, 52.2297], zoom: 11 }; // [dł., szer.] — Warszawa
 const HOME_CAT = 'mieszkanie';
-const STORAGE_KEY = 'moje-miejsca:v2';
-const DIRTY_KEY = 'moje-miejsca:dirty';
-const STYLE_KEY = 'moje-miejsca:style';
+const TEXT_SCALE = 1.2;   // powiększenie napisów na mapie
+const LOCATE_ZOOM = 17;   // przybliżenie po stuknięciu lokalizacji
+const STORAGE_KEY = 'moje-miejsca:v2', DIRTY_KEY = 'moje-miejsca:dirty', STYLE_KEY = 'moje-miejsca:style';
 
-// Mapy wektorowe OpenFreeMap — bez klucza i bez limitów
 const STYLES = {
   map:     { name: 'Mapa',      light: 'https://tiles.openfreemap.org/styles/liberty',  dark: 'https://tiles.openfreemap.org/styles/dark' },
   minimal: { name: 'Minimalna', light: 'https://tiles.openfreemap.org/styles/positron', dark: 'https://tiles.openfreemap.org/styles/dark' },
@@ -302,11 +333,21 @@ const SAT_STYLE = {
     tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } },
   layers: [{ id: 'sat', type: 'raster', source: 'sat' }],
 };
+const POI_TYPES = {
+  restaurant: 'Restauracja', fast_food: 'Fast food', cafe: 'Kawiarnia', bar: 'Bar', pub: 'Pub', ice_cream: 'Lodziarnia', bakery: 'Piekarnia',
+  shop: 'Sklep', grocery: 'Sklep spożywczy', supermarket: 'Supermarket', clothing_store: 'Sklep odzieżowy', alcohol_shop: 'Sklep monopolowy',
+  museum: 'Muzeum', art_gallery: 'Galeria', theatre: 'Teatr', cinema: 'Kino', attraction: 'Atrakcja', monument: 'Pomnik', castle: 'Zamek',
+  place_of_worship: 'Miejsce kultu', park: 'Park', garden: 'Ogród', zoo: 'Zoo', stadium: 'Stadion', fitness: 'Siłownia', swimming: 'Basen',
+  school: 'Szkoła', college: 'Uczelnia', university: 'Uczelnia', library: 'Biblioteka', hospital: 'Szpital', doctors: 'Przychodnia', pharmacy: 'Apteka',
+  dentist: 'Dentysta', bank: 'Bank', atm: 'Bankomat', post: 'Poczta', police: 'Policja', town_hall: 'Urząd', lodging: 'Hotel', hotel: 'Hotel',
+  bus: 'Przystanek', railway: 'Stacja kolejowa', subway: 'Metro', tram: 'Tramwaj', parking: 'Parking', fuel: 'Stacja paliw', aerialway: 'Kolejka',
+};
+const LANDMARK_CLASSES = new Set(['museum', 'art_gallery', 'theatre', 'attraction', 'monument', 'castle', 'place_of_worship', 'zoo', 'stadium']);
 
 /* ---------- ikony ---------- */
 const ICON = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', upload: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
@@ -314,17 +355,20 @@ const ICON = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>', down: '<path d="m6 9 6 6 6-6"/>',
   nav: '<path d="M3 11 21 3l-8 18-2-8z"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   arrow: '<path d="M4 11 20 4l-7 16-2-7z" fill="currentColor"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>', note: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   me: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>',
+  target: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
   link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
-const svg = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+const svg = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+const PIN_SVG = '<svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 43s15-14.2 15-26A15 15 0 0 0 2 17c0 11.8 15 26 15 26z" fill="#ff3b30" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="17" r="5.5" fill="#fff"/></svg>';
 
 /* ---------- pomocnicze ---------- */
 const $ = s => document.querySelector(s);
@@ -337,6 +381,7 @@ const safeUrl = u => /^https?:\/\//i.test(u) ? u : 'https://' + u;
 const km = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`;
 const plural = n => n === 1 ? 'miejsce' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'miejsca' : 'miejsc';
 const touch = matchMedia('(pointer:coarse)').matches;
+const mobile = () => innerWidth <= 760;
 function dist(a, b) {
   const R = 6371e3, t = Math.PI / 180, dl = (b.lat - a.lat) * t, dn = (b.lng - a.lng) * t;
   const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dn / 2) ** 2;
@@ -344,18 +389,18 @@ function dist(a, b) {
 }
 
 let cats = [], places = [];
-let filter = 'all', query = '', selectedId = null, picking = false, editing = null, lastCat = null;
-let me = null; // aktualna pozycja { lat, lng, acc }
+let filter = 'all', listQuery = '', selectedId = null, preview = null, editing = null, lastCat = null;
+let me = null;
 
-document.querySelectorAll('[data-i]').forEach(el => el.outerHTML = svg(el.dataset.i, 18));
-$('#menuBtn').innerHTML = svg('menu', 21) + '<span class="dot" id="menuDot" hidden></span>';
+document.querySelectorAll('[data-i]').forEach(el => el.outerHTML = svg(el.dataset.i, 19));
+$('#menuBtn').innerHTML = svg('menu', 22) + '<span class="dot" id="menuDot" hidden></span>';
 $('#moreBtn').innerHTML = svg('more', 20);
-$('#closeMenu').innerHTML = svg('x', 19);
-$('#zin').innerHTML = svg('plus'); $('#zout').innerHTML = svg('minus');
-$('#locBtn').innerHTML = svg('locate'); $('#layerBtn').innerHTML = svg('layers');
-$('#cancelPick').innerHTML = svg('x', 16);
+$('#closeMenu').innerHTML = svg('x', 18);
+$('#sClear').innerHTML = svg('x', 17);
+$('#zin').innerHTML = svg('plus', 20); $('#zout').innerHTML = svg('minus', 20);
+$('#layerBtn').innerHTML = svg('layers', 21);
 
-/* ---------- blokada zoomu strony (podwójne stuknięcie / szczypanie poza mapą) ---------- */
+/* ---------- blokada zoomu strony ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 let lastTap = 0;
@@ -404,7 +449,7 @@ function normPlaces(arr) {
         address: p.address || '', notes: p.notes || '', url: p.url || '', createdAt: p.createdAt || new Date().toISOString() };
     });
 }
-function fromGeoJSON(fc) { // Google Takeout „Zapisane miejsca”
+function fromGeoJSON(fc) {
   return (fc.features || []).map(f => {
     const [lng, lat] = f.geometry?.coordinates || [];
     const pr = f.properties || {}, loc = pr.location || pr.Location || {};
@@ -453,14 +498,43 @@ const styleFor = m => m === 'sat' ? SAT_STYLE : STYLES[m][darkMQ.matches ? 'dark
 const map = new maplibregl.Map({
   container: 'map', style: styleFor(styleMode),
   center: START_VIEW.center, zoom: START_VIEW.zoom,
-  attributionControl: { compact: true },
+  attributionControl: false,
   doubleClickZoom: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
-  fadeDuration: 150,
+  fadeDuration: 120,
 });
+map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 
-function applyStyle() { map.setStyle(styleFor(styleMode), { diff: false }); }
+// czytelniejsze napisy: większe i po polsku
+function scaleVal(v) {
+  if (typeof v === 'number') return Math.round(v * TEXT_SCALE * 10) / 10;
+  if (Array.isArray(v)) {
+    if (v[0] === 'interpolate') return v.map((x, i) => i >= 3 && (i - 3) % 2 === 1 ? scaleVal(x) : x);
+    if (v[0] === 'step') return v.map((x, i) => i === 2 || (i > 2 && i % 2 === 0) ? scaleVal(x) : x);
+    return v;
+  }
+  if (v && Array.isArray(v.stops)) return { ...v, stops: v.stops.map(([z, s]) => [z, typeof s === 'number' ? s * TEXT_SCALE : s]) };
+  return v;
+}
+let poiLayers = [];
+map.on('style.load', () => {
+  poiLayers = [];
+  for (const l of map.getStyle().layers || []) {
+    if (l.type !== 'symbol' || !l.layout?.['text-field']) continue;
+    try { map.setLayoutProperty(l.id, 'text-size', scaleVal(l.layout['text-size'] ?? 16)); } catch {}
+    const tf = JSON.stringify(l.layout['text-field']);
+    if (tf.includes('name') && !tf.includes('ref')) {
+      try { map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:pl'], ['get', 'name:latin'], ['get', 'name']]); } catch {}
+    }
+    if (l['source-layer'] === 'poi') poiLayers.push(l.id);
+  }
+});
+function applyStyle() {
+  document.body.classList.toggle('darkmap', darkMQ.matches || styleMode === 'sat');
+  map.setStyle(styleFor(styleMode), { diff: false });
+}
+document.body.classList.toggle('darkmap', darkMQ.matches || styleMode === 'sat');
 darkMQ.addEventListener?.('change', applyStyle);
 $('#layerBtn').onclick = () => {
   const order = Object.keys(STYLES);
@@ -470,66 +544,123 @@ $('#layerBtn').onclick = () => {
 };
 $('#zin').onclick = () => map.zoomIn();
 $('#zout').onclick = () => map.zoomOut();
+const updLabels = () => $('#map').classList.toggle('lbls', map.getZoom() >= 13.5);
+map.on('zoom', updLabels); updLabels();
 
 const sheetOffset = () => { const sh = $('#sheet'); return sh.hidden ? [0, 0] : [0, -sh.offsetHeight / 2]; };
 function flyTo(lat, lng, z) {
-  map.flyTo({ center: [lng, lat], zoom: z ?? Math.max(map.getZoom(), 15), offset: sheetOffset(), duration: 900, essential: true });
+  map.flyTo({ center: [lng, lat], zoom: z ?? Math.max(map.getZoom(), 16), offset: sheetOffset(), duration: 900, essential: true });
 }
 function fitAll(animate = true) {
-  const vis = visible();
+  const vis = visibleOnMap();
   if (!vis.length) return;
   const b = new maplibregl.LngLatBounds();
   vis.forEach(p => b.extend([p.lng, p.lat]));
   const sh = $('#sheet').hidden ? 0 : $('#sheet').offsetHeight;
-  map.fitBounds(b, { padding: { top: 90, bottom: 70 + sh, left: 60, right: 70 }, maxZoom: 15, animate, duration: animate ? 800 : 0 });
+  map.fitBounds(b, { padding: { top: 150, bottom: 70 + sh, left: 50, right: 80 }, maxZoom: 16, animate, duration: animate ? 800 : 0 });
 }
 
-// kliknięcie, prawy klik, przytrzymanie palca
+/* ---------- stuknięcia w mapę ---------- */
+function poiAt(pt) {
+  if (!poiLayers.length) return null;
+  const f = map.queryRenderedFeatures([[pt.x - 14, pt.y - 14], [pt.x + 14, pt.y + 14]], { layers: poiLayers.filter(id => map.getLayer(id)) });
+  return f.find(x => x.properties?.name) || null;
+}
+function poiPreview(f, ll) {
+  const pr = f.properties;
+  const [lng, lat] = f.geometry?.type === 'Point' ? f.geometry.coordinates : [ll.lng, ll.lat];
+  const type = POI_TYPES[pr.subclass] || POI_TYPES[pr.class] || (pr.class ? pr.class.charAt(0).toUpperCase() + pr.class.slice(1).replace(/_/g, ' ') : 'Punkt na mapie');
+  const category = LANDMARK_CLASSES.has(pr.class) || LANDMARK_CLASSES.has(pr.subclass) ? 'landmark' : null;
+  showPreview({ kind: 'poi', lat, lng, name: pr['name:pl'] || pr.name, sub: type, category });
+}
 let lpTimer = null, lpStart = null, lpFired = 0;
 const clearLP = () => { clearTimeout(lpTimer); lpTimer = null; };
 map.on('touchstart', e => {
   if (e.originalEvent.touches.length !== 1) return clearLP();
   lpStart = e.point; const ll = e.lngLat;
   clearLP();
-  lpTimer = setTimeout(() => { lpFired = Date.now(); navigator.vibrate?.(12); stopPick(); newAt(ll.lat, ll.lng); }, 550);
+  lpTimer = setTimeout(() => { lpFired = Date.now(); navigator.vibrate?.(12); dropAt(ll.lat, ll.lng); }, 500);
 });
 map.on('touchmove', e => { if (lpStart && (Math.abs(e.point.x - lpStart.x) > 8 || Math.abs(e.point.y - lpStart.y) > 8)) clearLP(); });
 ['touchend', 'touchcancel', 'movestart', 'zoomstart'].forEach(ev => map.on(ev, clearLP));
-map.on('contextmenu', e => { if (touch) return; stopPick(); newAt(e.lngLat.lat, e.lngLat.lng); });
+map.on('contextmenu', e => { if (!touch) dropAt(e.lngLat.lat, e.lngLat.lng); });
 map.on('click', e => {
   if (Date.now() - lpFired < 900) return;
-  if (picking) { stopPick(); newAt(e.lngLat.lat, e.lngLat.lng); }
-  else if (selectedId) select(null);
+  if (document.body.classList.contains('searching')) { closeSearch(); return; }
+  const f = poiAt(e.point);
+  if (f) return poiPreview(f, e.lngLat);
+  if (selectedId || preview) clearSheet();
 });
+map.on('mousemove', e => { if (!touch) map.getCanvas().style.cursor = poiAt(e.point) ? 'pointer' : ''; });
 
-/* ---------- pozycja na żywo ---------- */
-let watchId = null, follow = false, meMarker = null;
+/* ---------- podgląd punktu (z mapy, wyszukiwania, lokalizacji) ---------- */
+let tmpMarker = null, previewToken = 0;
+function dropAt(lat, lng) { closeSearch(); showPreview({ kind: 'drop', lat, lng }); }
+function showPreview(pv) {
+  selectedId = null;
+  history.replaceState(null, '', location.pathname + location.search);
+  preview = { ...pv, lat: r6(pv.lat), lng: r6(pv.lng), token: ++previewToken };
+  if (!tmpMarker) {
+    const el = document.createElement('div');
+    el.className = 'tmp'; el.innerHTML = PIN_SVG;
+    tmpMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true });
+    tmpMarker.on('dragend', () => {
+      if (!preview) return;
+      const ll = tmpMarker.getLngLat();
+      showPreview({ ...preview, kind: preview.kind === 'poi' ? 'drop' : preview.kind, lat: ll.lat, lng: ll.lng, name: preview.kind === 'poi' ? '' : preview.name, address: '' });
+    });
+  }
+  tmpMarker.setLngLat([preview.lng, preview.lat]).addTo(map);
+  tmpMarker.getElement().innerHTML = PIN_SVG; // odśwież animację
+  renderMarkers(); renderSheet();
+  map.easeTo({ center: [preview.lng, preview.lat], zoom: Math.max(map.getZoom(), 16), offset: sheetOffset(), duration: 700 });
+  if (!preview.address) reverseGeocode(preview);
+}
+async function reverseGeocode(pv) {
+  try {
+    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${pv.lat}&lon=${pv.lng}&accept-language=pl`)).json();
+    if (!preview || preview.token !== pv.token) return;
+    preview.address = fmtAddr(j);
+    if (!preview.name && pv.kind !== 'me') preview.name = j.name || '';
+    renderSheet();
+  } catch { if (preview && preview.token === pv.token) { preview.address = '—'; renderSheet(); } }
+}
+function clearSheet() {
+  selectedId = null; preview = null;
+  tmpMarker?.remove();
+  history.replaceState(null, '', location.pathname + location.search);
+  renderMarkers(); renderSheet();
+}
+
+/* ---------- lokalizacja na żywo ---------- */
+let watchId = null, follow = false, meMarker = null, wantMePreview = false;
 const meEl = document.createElement('div');
 meEl.className = 'me';
 meEl.innerHTML = '<div class="acc"></div><div class="pt"></div>';
+meEl.querySelector('.pt').addEventListener('click', e => { e.stopPropagation(); if (me) showPreview({ kind: 'me', lat: me.lat, lng: me.lng }); });
 function updateAcc() {
   if (!me) return;
   const mpp = 40075016.686 * Math.cos(me.lat * Math.PI / 180) / (512 * 2 ** map.getZoom());
-  const d = Math.min(2000, Math.max(0, 2 * me.acc / mpp));
+  const d = Math.min(2000, 2 * me.acc / mpp);
   const a = meEl.querySelector('.acc');
   a.style.width = a.style.height = d + 'px';
-  a.style.display = d < 24 ? 'none' : '';
+  a.style.display = d < 26 ? 'none' : '';
 }
 map.on('zoom', updateAcc);
 function updateLocBtn() {
   const b = $('#locBtn');
   b.classList.toggle('on', watchId != null && !follow);
   b.classList.toggle('follow', follow);
-  b.innerHTML = svg(follow ? 'arrow' : 'locate');
+  b.innerHTML = svg(follow ? 'arrow' : 'locate', 21);
 }
 function startWatch(doFollow) {
   if (!navigator.geolocation || !window.isSecureContext) return toast('Lokalizacja działa tylko przez https');
   follow = doFollow;
   if (watchId == null) {
     if (doFollow) toast('Szukam Twojej lokalizacji…');
-    watchId = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+    watchId = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   } else if (doFollow && me) {
-    map.easeTo({ center: [me.lng, me.lat], zoom: Math.max(map.getZoom(), 15), offset: sheetOffset(), duration: 700 });
+    map.easeTo({ center: [me.lng, me.lat], zoom: Math.max(map.getZoom(), LOCATE_ZOOM), offset: sheetOffset(), duration: 800 });
   }
   updateLocBtn();
 }
@@ -545,88 +676,155 @@ function onPos(pos) {
   if (!meMarker) meMarker = new maplibregl.Marker({ element: meEl }).setLngLat([me.lng, me.lat]).addTo(map);
   else meMarker.setLngLat([me.lng, me.lat]);
   updateAcc();
-  if (follow) map.easeTo({ center: [me.lng, me.lat], zoom: first ? Math.max(map.getZoom(), 15) : map.getZoom(), offset: sheetOffset(), duration: first ? 900 : 600 });
+  if (wantMePreview) { wantMePreview = false; showPreview({ kind: 'me', lat: me.lat, lng: me.lng }); }
+  else if (follow) map.easeTo({ center: [me.lng, me.lat], zoom: first ? Math.max(map.getZoom(), LOCATE_ZOOM) : map.getZoom(), offset: sheetOffset(), duration: first ? 1000 : 600 });
   updateDistances();
 }
 function onPosErr(e) {
   if (e.code === 1) { toast('Brak zgody na lokalizację — włącz ją w ustawieniach'); stopWatch(); }
   else if (!me) toast('Nie udało się ustalić lokalizacji');
 }
-$('#locBtn').onclick = () => {
-  if (watchId == null || !follow) startWatch(true);
-  else stopWatch();
-};
+$('#locBtn').onclick = () => { if (watchId == null || !follow) startWatch(true); else stopWatch(); };
 map.on('dragstart', () => { if (follow) { follow = false; updateLocBtn(); } });
-// jeśli zgoda była już udzielona, pokaż pozycję od razu (bez śledzenia kamerą)
 navigator.permissions?.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') startWatch(false); }).catch(() => {});
+function useMyLocation() {
+  closeSearch();
+  if (me) return showPreview({ kind: 'me', lat: me.lat, lng: me.lng });
+  wantMePreview = true; startWatch(false); toast('Szukam Twojej lokalizacji…');
+}
 
 function updateDistances() {
   document.querySelectorAll('.dist[data-id]').forEach(el => {
     const p = places.find(x => x.id === el.dataset.id);
     el.textContent = me && p ? km(dist(me, p)) : '';
   });
-  const md = $('#meDist');
-  if (md) {
-    const p = places.find(x => x.id === selectedId);
-    md.closest('.row').hidden = !me;
-    if (me && p) md.textContent = `${km(dist(me, p))} od Ciebie`;
-  }
+  const md = $('#meDist'), t = places.find(x => x.id === selectedId) || preview;
+  if (md && me && t) md.textContent = `${km(dist(me, t))} od Ciebie`;
+  else if (!$('#sheet').hidden && !!md !== !!(me && t && preview?.kind !== 'me') && !$('#catPick:not([hidden])')) renderSheet();
 }
+
+/* ---------- wyszukiwarka ---------- */
+function parseLoc(s) {
+  const dec = x => { try { return decodeURIComponent(x.replace(/\+/g, ' ')); } catch { return x; } };
+  let m, name = '';
+  if ((m = s.match(/\/place\/([^/@?]+)/))) name = dec(m[1]);
+  const ok = (a, b) => Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: a, lng: b, name } : null;
+  if ((m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/))) return ok(+m[1], +m[2]);
+  if ((m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))) return ok(+m[1], +m[2]);
+  if ((m = s.match(/[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i))) return ok(+m[1], +m[2]);
+  if ((m = s.match(/^\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*$/))) return ok(+m[1], +m[2]);
+  return null;
+}
+let remote = { q: '', res: [], loading: false }, remoteTimer;
+const sInput = $('#sq');
+function openSearch() { document.body.classList.add('searching'); clearSheet(); renderSearch(); }
+function closeSearch() { document.body.classList.remove('searching'); sInput.blur(); }
+sInput.addEventListener('focus', openSearch);
+sInput.addEventListener('input', () => {
+  const q = sInput.value.trim();
+  $('#sClear').hidden = !sInput.value;
+  clearTimeout(remoteTimer);
+  if (q.length >= 3 && !parseLoc(q) && !/goo\.gl/.test(q)) {
+    remote = { q, res: [], loading: true };
+    remoteTimer = setTimeout(async () => {
+      try {
+        const c = map.getCenter();
+        const res = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=pl&q=${encodeURIComponent(q)}&viewbox=${c.lng - 1},${c.lat + 1},${c.lng + 1},${c.lat - 1}`)).json();
+        if (remote.q === q) { remote = { q, res, loading: false }; renderSearch(); }
+      } catch { if (remote.q === q) { remote.loading = false; renderSearch(); } }
+    }, 450);
+  } else remote = { q: '', res: [], loading: false };
+  renderSearch();
+});
+sInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#sr .sri')?.click(); }
+  if (e.key === 'Escape') { sInput.value = ''; $('#sClear').hidden = true; closeSearch(); }
+});
+$('#sClear').onclick = e => { e.preventDefault(); sInput.value = ''; $('#sClear').hidden = true; remote = { q: '', res: [], loading: false }; closeSearch(); };
+
+function renderSearch() {
+  const q = sInput.value.trim(), ql = q.toLowerCase();
+  const item = (act, icon, t, a, extra = '') => `<button class="sri" data-act="${esc(act)}"${extra}>${icon}<span class="tx"><div class="t">${esc(t)}</div>${a ? `<div class="a">${esc(a)}</div>` : ''}</span></button>`;
+  let h = '';
+  if (!q) {
+    h += item('me', `<span class="ic blue">${svg('me')}</span>`, 'Moja lokalizacja', 'Zapisz miejsce, w którym jesteś');
+    h += item('center', `<span class="ic">${svg('target')}</span>`, 'Upuść pinezkę na środku mapy', 'Potem możesz ją przeciągnąć');
+    h += `<div class="srh">Możesz też stuknąć punkt na mapie (sklep, muzeum…), przytrzymać palec w dowolnym miejscu albo wkleić tu link z Google Maps.</div>`;
+  } else {
+    const loc = parseLoc(q);
+    if (loc) h += item('loc', `<span class="ic blue">${svg('link')}</span>`, loc.name || 'Punkt z linku', coords(loc));
+    if (/goo\.gl/.test(q)) h += `<div class="srh">Krótkie linki (maps.app.goo.gl) nie działają. Otwórz link w przeglądarce i skopiuj pełny adres z paska.</div>`;
+    const mine = places.filter(p => `${p.name} ${p.address}`.toLowerCase().includes(ql)).slice(0, 5);
+    if (mine.length) h += `<div class="sh">Moje miejsca</div>` + mine.map(p => item('place:' + p.id, `<span class="ic c" style="--c:${cat(p).color}"><i></i></span>`, p.name, p.address)).join('');
+    if (remote.res.length) h += `<div class="sh">Adresy</div>` + remote.res.map((x, i) => item('addr:' + i, `<span class="ic">${svg('pin')}</span>`, x.name || fmtAddr(x), x.display_name)).join('');
+    else if (remote.loading) h += `<div class="srh">Szukam adresów…</div>`;
+    else if (!loc && !mine.length && q.length >= 3) h += `<div class="srh">Brak wyników.</div>`;
+  }
+  $('#sr').innerHTML = h;
+}
+$('#sr').addEventListener('click', e => {
+  const act = e.target.closest('.sri')?.dataset.act; if (!act) return;
+  if (act === 'me') return useMyLocation();
+  if (act === 'center') { const c = map.getCenter(); return dropAt(c.lat, c.lng); }
+  const raw = sInput.value;
+  sInput.value = ''; $('#sClear').hidden = true;
+  closeSearch();
+  if (act === 'loc') { const l = parseLoc(raw); return showPreview({ kind: 'link', lat: l.lat, lng: l.lng, name: l.name }); }
+  if (act.startsWith('place:')) return select(act.slice(6));
+  if (act.startsWith('addr:')) {
+    const x = remote.res[+act.slice(5)];
+    if (x) showPreview({ kind: 'search', lat: +x.lat, lng: +x.lon, name: x.name || '', address: fmtAddr(x) });
+  }
+});
 
 /* ---------- renderowanie ---------- */
-function visible() {
-  const q = query.trim().toLowerCase();
-  return places.filter(p => (filter === 'all' || p.category === filter) && (!q || `${p.name} ${p.address} ${p.notes}`.toLowerCase().includes(q)));
-}
 const counts = () => places.reduce((m, p) => (m[p.category] = (m[p.category] || 0) + 1, m), {});
+const visibleOnMap = () => places.filter(p => filter === 'all' || p.category === filter);
 
-function renderMenu() {
-  const n = counts();
-  $('#count').textContent = `${places.length} ${plural(places.length)}`;
-  $('#filters').hidden = !places.length;
-  $('#filters').innerHTML = `<button class="chip ${filter === 'all' ? 'on' : ''}" data-k="all">Wszystkie</button>` +
+function renderChips() {
+  const n = counts(), bar = $('#chips');
+  bar.hidden = !places.length;
+  bar.innerHTML = `<button class="chip ${filter === 'all' ? 'on' : ''}" data-k="all">Wszystkie</button>` +
     cats.filter(c => n[c.id] || filter === c.id).map(c =>
-      `<button class="chip ${filter === c.id ? 'on' : ''}" data-k="${esc(c.id)}" style="--c:${c.color}"><i></i>${esc(c.label)} <span class="n">${n[c.id] || 0}</span></button>`).join('');
-  const vis = visible();
+      `<button class="chip ${filter === c.id ? 'on' : ''}" data-k="${esc(c.id)}" style="--c:${c.color}"><i></i>${esc(c.label)}</button>`).join('');
+}
+$('#chips').addEventListener('click', e => {
+  const k = e.target.closest('.chip')?.dataset.k; if (!k) return;
+  filter = filter === k && k !== 'all' ? 'all' : k;
+  renderChips(); renderMarkers(); fitAll();
+});
+
+function renderList() {
+  $('#count').textContent = `${places.length} ${plural(places.length)}`;
+  const q = listQuery.trim().toLowerCase();
+  const vis = places.filter(p => !q || `${p.name} ${p.address} ${p.notes}`.toLowerCase().includes(q));
   const item = p => `<button class="it" data-id="${esc(p.id)}" style="--c:${cat(p).color}"><span class="av"><i></i></span>
     <span class="tx"><div class="t">${esc(p.name)}</div><div class="a">${esc(p.address || coords(p))}</div></span>
     <span class="dist" data-id="${esc(p.id)}">${me ? km(dist(me, p)) : ''}</span></button>`;
   const sort = a => a.sort((x, y) => x.name.localeCompare(y.name, 'pl'));
-  let html;
-  if (filter === 'all' && !query.trim()) {
-    html = cats.map(c => {
-      const items = sort(vis.filter(p => p.category === c.id));
-      return items.length ? `<div class="gh">${esc(c.label)}</div>${items.map(item).join('')}` : '';
-    }).join('');
-  } else html = sort([...vis]).map(item).join('');
-  $('#list').innerHTML = html || (places.length
-    ? '<div class="empty">Nic nie znaleziono.</div>'
-    : `<div class="empty">${svg('pin', 30)}Nie masz jeszcze żadnych miejsc.<br>${touch ? 'Przytrzymaj palec na mapie' : 'Kliknij prawym przyciskiem na mapie'} albo stuknij „Dodaj miejsce”.</div>`);
-
-  const pill = $('#filterPill');
-  if (filter !== 'all') {
-    const c = catById(filter);
-    pill.style.setProperty('--c', c.color);
-    pill.innerHTML = `<i></i>${esc(c.label)}<button class="ib" title="Pokaż wszystkie">${svg('x', 14)}</button>`;
-    pill.hidden = false;
-  } else pill.hidden = true;
+  const html = q ? sort([...vis]).map(item).join('') : cats.map(c => {
+    const items = sort(vis.filter(p => p.category === c.id));
+    return items.length ? `<div class="gh">${esc(c.label)}</div>${items.map(item).join('')}` : '';
+  }).join('');
+  $('#list').innerHTML = html || (places.length ? '<div class="empty">Nic nie znaleziono.</div>'
+    : `<div class="empty">${svg('pin', 30)}Nie masz jeszcze żadnych miejsc.<br>Stuknij „Dodaj miejsce” albo punkt na mapie.</div>`);
 }
 
 function renderCats() {
   const n = counts();
   $('#catList').innerHTML = cats.map(c => `
     <div class="crow" data-id="${esc(c.id)}">
-      <button class="sw" data-act="color" style="--c:${c.color}" title="Zmień kolor" aria-label="Zmień kolor"></button>
+      <button class="sw" data-act="color" style="--c:${c.color}" aria-label="Zmień kolor"></button>
       <input value="${esc(c.label)}" data-act="name" maxlength="30" enterkeyhint="done">
       <span class="n">${n[c.id] || 0}</span>
-      ${c.id === 'inne' ? '<span style="width:34px"></span>' : `<button class="ib" data-act="del" title="Usuń kategorię">${svg('trash', 16)}</button>`}
+      ${c.id === 'inne' ? '<span style="width:36px"></span>' : `<button class="ib" data-act="del" title="Usuń kategorię">${svg('x', 16)}</button>`}
     </div>`).join('');
 }
 
 let markers = [];
 function renderMarkers() {
   markers.forEach(m => m.remove()); markers = [];
-  const vis = visible();
+  const vis = visibleOnMap();
   const sel = places.find(p => p.id === selectedId);
   if (sel && !vis.includes(sel)) vis.push(sel);
   vis.forEach(p => {
@@ -634,8 +832,7 @@ function renderMarkers() {
     const el = document.createElement('div');
     el.className = 'mk' + (isSel ? ' sel' : '');
     el.style.setProperty('--c', cat(p).color);
-    el.title = p.name;
-    if (isSel) el.innerHTML = `<span class="lbl">${esc(p.name)}</span>`;
+    el.innerHTML = isSel ? `<span class="lbl">${esc(p.name)}</span>` : `<span class="nm">${esc(p.name)}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); select(p.id); });
     const m = new maplibregl.Marker({ element: el, draggable: isSel }).setLngLat([p.lng, p.lat]).addTo(map);
     if (isSel) {
@@ -652,52 +849,84 @@ function renderMarkers() {
 
 function nearestHome(p) {
   if (p.category === HOME_CAT) return null;
-  const homes = places.filter(h => h.category === HOME_CAT);
+  const homes = places.filter(h => h.category === HOME_CAT && h.id !== p.id);
   if (!homes.length) return null;
   return homes.map(h => ({ h, d: dist(p, h) })).sort((a, b) => a.d - b.d)[0];
 }
 
+const PV_KIND = { poi: 'Punkt z mapy', drop: 'Upuszczona pinezka', me: 'Twoja lokalizacja', search: 'Wynik wyszukiwania', link: 'Punkt z linku' };
 function renderSheet() {
-  const p = places.find(x => x.id === selectedId), el = $('#sheet');
-  document.body.classList.toggle('sheet-open', !!p);
-  if (!p) { el.hidden = true; return; }
-  const c = cat(p), home = nearestHome(p);
-  let host = '';
-  if (p.url) { try { host = new URL(safeUrl(p.url)).hostname.replace(/^www\./, ''); } catch { host = p.url; } }
-  const row = (i, v, hidden) => `<div class="row"${hidden ? ' hidden' : ''}>${svg(i, 16)}<div class="v">${v}</div></div>`;
-  el.style.setProperty('--c', c.color);
-  el.innerHTML = `
-    <div class="grab"></div>
-    <div class="sbody">
-      <div class="shead">
-        <button class="kick" data-act="cat" title="Zmień kategorię"><i></i>${esc(c.label)}${svg('down', 14)}</button>
-        <button class="ib" data-act="close" title="Zamknij">${svg('x', 19)}</button>
-      </div>
-      <div id="catPick" class="chips" hidden></div>
-      <h2>${esc(p.name)}</h2>
-      ${p.address ? `<p class="addr">${esc(p.address)}</p>` : ''}
-      <div class="acts">
-        <a class="primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${svg('nav', 16)}Nawiguj</a>
-        <a class="sq" target="_blank" rel="noopener" title="Otwórz w Google Maps" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">${svg('ext', 18)}</a>
-        <button class="sq" data-act="edit" title="Edytuj">${svg('edit', 18)}</button>
-        <button class="sq" data-act="del" title="Usuń">${svg('trash', 18)}</button>
-      </div>
-      ${row('me', `<span id="meDist">${me ? km(dist(me, p)) + ' od Ciebie' : ''}</span>`, !me)}
-      ${home ? row('home', `${km(home.d)} od: ${esc(home.h.name)}`) : ''}
-      ${p.notes ? row('note', esc(p.notes)) : ''}
-      ${p.url ? row('link', `<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(host)}</a>`) : ''}
-      ${row('pin', `<span class="coords">${coords(p)}</span>`)}
-    </div>`;
-  el.hidden = false;
+  const el = $('#sheet');
+  const p = places.find(x => x.id === selectedId);
+  const row = (i, v, hidden) => `<div class="row"${hidden ? ' hidden' : ''}>${svg(i, 17)}<div class="v">${v}</div></div>`;
+  const meRow = t => me && preview?.kind !== 'me' ? row('me', `<span id="meDist">${km(dist(me, t))} od Ciebie</span>`) : '';
+  if (preview) {
+    const pv = preview;
+    const title = pv.kind === 'me' ? 'Tu jesteś' : pv.name || (pv.address && pv.address !== '—' ? pv.address.split(',')[0] : 'Wczytuję…');
+    const addr = pv.address && pv.address !== '—' ? pv.address : (pv.address === '—' ? '' : 'Wczytuję adres…');
+    el.style.setProperty('--c', pv.kind === 'me' ? '#0a84ff' : '#ff3b30');
+    el.innerHTML = `
+      <div class="grab"></div>
+      <div class="sbody">
+        <div class="shead">
+          <div class="hav">${svg(pv.kind === 'me' ? 'me' : pv.kind === 'poi' ? 'star' : 'pin', 22)}</div>
+          <div class="htx"><span class="kick plain">${esc(pv.sub || PV_KIND[pv.kind])}</span><h2>${esc(title)}</h2>${addr && addr !== title ? `<p class="addr">${esc(addr)}</p>` : ''}</div>
+          <button class="ib" data-act="close" aria-label="Zamknij">${svg('x', 17)}</button>
+        </div>
+        <div class="acts">
+          <button class="primary blue" data-act="save">${svg('plus', 18)}Zapisz miejsce</button>
+          <a class="sq" target="_blank" rel="noopener" title="Nawiguj" href="https://www.google.com/maps/dir/?api=1&destination=${pv.lat},${pv.lng}">${svg('nav', 19)}</a>
+          <button class="sq" data-act="share" title="Udostępnij">${svg('share', 19)}</button>
+        </div>
+        <div class="rows">${meRow(pv)}${row('pin', `<span class="coords">${coords(pv)}</span>`)}</div>
+      </div>`;
+  } else if (p) {
+    const c = cat(p), home = nearestHome(p);
+    let host = '';
+    if (p.url) { try { host = new URL(safeUrl(p.url)).hostname.replace(/^www\./, ''); } catch { host = p.url; } }
+    el.style.setProperty('--c', c.color);
+    el.innerHTML = `
+      <div class="grab"></div>
+      <div class="sbody">
+        <div class="shead">
+          <div class="hav"><i></i></div>
+          <div class="htx">
+            <button class="kick" data-act="cat" title="Zmień kategorię">${esc(c.label)}${svg('down', 14)}</button>
+            <h2>${esc(p.name)}</h2>${p.address ? `<p class="addr">${esc(p.address)}</p>` : ''}
+          </div>
+          <button class="ib" data-act="close" aria-label="Zamknij">${svg('x', 17)}</button>
+        </div>
+        <div id="catPick" class="chips" hidden></div>
+        <div class="acts">
+          <a class="primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${svg('nav', 17)}Nawiguj</a>
+          <a class="sq" target="_blank" rel="noopener" title="Otwórz w Google Maps" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">${svg('ext', 19)}</a>
+          <button class="sq" data-act="share" title="Udostępnij">${svg('share', 19)}</button>
+          <button class="sq" data-act="edit" title="Edytuj">${svg('edit', 19)}</button>
+        </div>
+        <div class="rows">
+          ${meRow(p)}
+          ${home ? row('home', `${km(home.d)} od: ${esc(home.h.name)}`) : ''}
+          ${p.notes ? row('note', esc(p.notes)) : ''}
+          ${p.url ? row('link', `<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(host)}</a>`) : ''}
+          ${row('pin', `<span class="coords">${coords(p)}</span>`)}
+        </div>
+      </div>`;
+  }
+  const open = !!(preview || p);
+  el.hidden = !open;
+  document.documentElement.style.setProperty('--sheet', open && mobile() ? el.offsetHeight + 'px' : '0px');
+  renderHint();
 }
+addEventListener('resize', () => renderSheet());
 
 function renderHint() {
-  $('#hint').hidden = places.length > 0 || picking;
-  $('#hint').textContent = touch ? 'Przytrzymaj palec na mapie, żeby dodać miejsce' : 'Kliknij prawym przyciskiem na mapie, żeby dodać miejsce';
+  $('#hint').hidden = places.length > 0 || !$('#sheet').hidden;
+  $('#hint').textContent = touch ? 'Stuknij punkt na mapie albo przytrzymaj palec, żeby dodać pierwsze miejsce' : 'Kliknij punkt na mapie albo prawym przyciskiem, żeby dodać pierwsze miejsce';
 }
-function renderAll() { renderMenu(); renderCats(); renderMarkers(); renderSheet(); renderHint(); }
+function renderAll() { renderChips(); renderList(); renderCats(); renderMarkers(); renderSheet(); }
 
 function select(id) {
+  preview = null; tmpMarker?.remove();
   selectedId = id;
   history.replaceState(null, '', id ? '#' + encodeURIComponent(id) : location.pathname + location.search);
   renderMarkers(); renderSheet();
@@ -705,13 +934,12 @@ function select(id) {
   if (p) { if (follow) { follow = false; updateLocBtn(); } flyTo(p.lat, p.lng); }
 }
 
-/* ---------- wybór kategorii (formularz + dolny panel) ---------- */
+/* ---------- wybór kategorii ---------- */
 function mountCatPicker(el, selected, onPick) {
   const draw = adding => {
     el.innerHTML = cats.map(c => `<button type="button" class="chip ${c.id === selected ? 'on' : ''}" data-cat="${esc(c.id)}" style="--c:${c.color}"><i></i>${esc(c.label)}</button>`).join('') +
-      (adding
-        ? `<span class="newcat"><input placeholder="Nazwa kategorii" maxlength="30" enterkeyhint="done"><button type="button" class="chip on" data-new="ok">Dodaj</button></span>`
-        : `<button type="button" class="chip add" data-new="1">${svg('plus', 14)}Nowa kategoria</button>`);
+      (adding ? `<span class="newcat"><input placeholder="Nazwa kategorii" maxlength="30" enterkeyhint="done"><button type="button" class="chip on" data-new="ok">Dodaj</button></span>`
+              : `<button type="button" class="chip add" data-new="1">${svg('plus', 14)}Nowa</button>`);
     if (adding) {
       const inp = el.querySelector('.newcat input');
       inp.focus();
@@ -724,8 +952,7 @@ function mountCatPicker(el, selected, onPick) {
   const commit = () => {
     const v = el.querySelector('.newcat input')?.value.trim();
     if (!v) return draw(false);
-    selected = addCategory(v);
-    draw(false); onPick(selected, true);
+    selected = addCategory(v); draw(false); onPick(selected, true);
   };
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -742,25 +969,17 @@ function setTab(t) {
   $('#vPlaces').hidden = t !== 'places';
   $('#vCats').hidden = t !== 'cats';
 }
-function openMenu() { $('#more').hidden = true; $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); document.body.classList.add('menu-open'); }
-function closeMenu() { $('#more').hidden = true; document.body.classList.remove('menu-open'); $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); document.activeElement?.blur(); }
+function openMenu() { closeSearch(); $('#more').hidden = true; $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); }
+function closeMenu() { $('#more').hidden = true; $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); document.activeElement?.blur(); }
 $('#menuBtn').onclick = openMenu;
 $('#scrim').onclick = closeMenu;
 $('#closeMenu').onclick = closeMenu;
 $('#moreBtn').onclick = e => { e.stopPropagation(); $('#more').hidden = !$('#more').hidden; };
 $('#drawer').addEventListener('click', e => { if (!e.target.closest('#more, #moreBtn')) $('#more').hidden = true; });
 document.querySelector('.tabs').onclick = e => { const t = e.target.closest('button')?.dataset.tab; if (t) setTab(t); };
-
-$('#filterPill').onclick = () => { filter = 'all'; renderMenu(); renderMarkers(); fitAll(); };
-$('#q').addEventListener('input', e => { query = e.target.value; renderMenu(); renderMarkers(); });
-$('#filters').addEventListener('click', e => {
-  const k = e.target.closest('.chip')?.dataset.k; if (!k) return;
-  filter = k; renderMenu(); renderMarkers(); fitAll();
-});
-$('#list').addEventListener('click', e => {
-  const id = e.target.closest('.it')?.dataset.id;
-  if (id) { closeMenu(); select(id); }
-});
+$('#q').addEventListener('input', e => { listQuery = e.target.value; renderList(); });
+$('#list').addEventListener('click', e => { const id = e.target.closest('.it')?.dataset.id; if (id) { closeMenu(); select(id); } });
+$('#addBtn').onclick = () => { closeMenu(); sInput.focus(); };
 
 $('#catList').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'), id = e.target.closest('.crow')?.dataset.id;
@@ -779,7 +998,7 @@ $('#catList').addEventListener('click', e => {
 $('#catList').addEventListener('change', e => {
   if (e.target.dataset.act !== 'name') return;
   const c = cats.find(x => x.id === e.target.closest('.crow').dataset.id), v = e.target.value.trim();
-  if (v) { c.label = v; save(); renderMenu(); renderSheet(); renderMarkers(); } else e.target.value = c.label;
+  if (v) { c.label = v; save(); renderChips(); renderList(); renderSheet(); } else e.target.value = c.label;
 });
 $('#catList').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#addCatForm').addEventListener('submit', e => {
@@ -791,12 +1010,23 @@ $('#addCatForm').addEventListener('submit', e => {
 });
 
 /* ---------- dolny panel ---------- */
+async function share(title, text, url) {
+  try {
+    if (navigator.share) return await navigator.share({ title, text, url });
+    await navigator.clipboard.writeText(url); toast('Skopiowano link');
+  } catch {}
+}
 $('#sheet').addEventListener('click', e => {
-  const act = e.target.closest('[data-act]')?.dataset.act;
-  const p = places.find(x => x.id === selectedId);
-  if (!act || !p) return;
-  if (act === 'close') select(null);
+  const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+  if (act === 'close') return clearSheet();
+  if (preview) {
+    if (act === 'save') openForm({ lat: preview.lat, lng: preview.lng, name: preview.kind === 'me' ? '' : preview.name, address: preview.address === '—' ? '' : preview.address, category: preview.category });
+    if (act === 'share') share(preview.name || 'Miejsce', preview.address || '', `https://www.google.com/maps/search/?api=1&query=${preview.lat},${preview.lng}`);
+    return;
+  }
+  const p = places.find(x => x.id === selectedId); if (!p) return;
   if (act === 'edit') openForm({ ...p });
+  if (act === 'share') share(p.name, p.address, `${location.origin}${location.pathname}#${encodeURIComponent(p.id)}`);
   if (act === 'cat') {
     const box = $('#catPick');
     box.hidden = !box.hidden;
@@ -804,13 +1034,11 @@ $('#sheet').addEventListener('click', e => {
       p.category = id; save(); renderAll();
       toast(`${created ? 'Utworzono i przeniesiono' : 'Przeniesiono'} do: ${catById(id).label}`);
     });
-  }
-  if (act === 'del' && confirm(`Usunąć „${p.name}”?`)) {
-    places = places.filter(x => x.id !== p.id);
-    save(); select(null); renderAll(); toast('Usunięto');
+    renderSheetVar();
   }
 });
-(() => { // przeciągnięcie w dół zamyka panel
+const renderSheetVar = () => document.documentElement.style.setProperty('--sheet', !$('#sheet').hidden && mobile() ? $('#sheet').offsetHeight + 'px' : '0px');
+(() => {
   let y0 = null, dy = 0;
   const sh = $('#sheet');
   sh.addEventListener('touchstart', e => {
@@ -825,35 +1053,18 @@ $('#sheet').addEventListener('click', e => {
   sh.addEventListener('touchend', () => {
     if (y0 == null) return;
     sh.style.transition = 'translate .2s'; sh.style.translate = '';
-    if (dy > 90) select(null);
+    if (dy > 90) clearSheet();
     y0 = null;
   });
 })();
 
-/* ---------- dodawanie i edycja ---------- */
-function startPick() {
-  closeMenu(); select(null);
-  picking = true;
-  document.body.classList.add('picking');
-  $('#pick').hidden = false; $('#pickHelp').hidden = false;
-  $('#geoq').value = ''; $('#results').innerHTML = '';
-  renderHint();
-  if (!touch) $('#geoq').focus();
-}
-function stopPick() {
-  picking = false;
-  document.body.classList.remove('picking');
-  $('#pick').hidden = true;
-  renderHint();
-}
-$('#addBtn').onclick = startPick;
-$('#cancelPick').onclick = stopPick;
-
+/* ---------- formularz ---------- */
 function openForm(p) {
   editing = p;
   $('#dlgTitle').textContent = p.id ? 'Edytuj miejsce' : 'Nowe miejsce';
+  $('#delBtn').hidden = !p.id;
   F('name').value = p.name || '';
-  const c = p.category || (filter !== 'all' ? filter : lastCat && cats.some(x => x.id === lastCat) ? lastCat : cats[0].id);
+  const c = p.category && cats.some(x => x.id === p.category) ? p.category : (filter !== 'all' ? filter : lastCat && cats.some(x => x.id === lastCat) ? lastCat : cats[0].id);
   F('category').value = c;
   mountCatPicker($('#catSeg'), c, id => { F('category').value = id; });
   F('address').value = p.address || '';
@@ -865,22 +1076,17 @@ function openForm(p) {
 }
 function fmtAddr(j) {
   const a = j.address || {};
-  const street = [a.road || a.pedestrian || a.square, a.house_number].filter(Boolean).join(' ');
+  const street = [a.road || a.pedestrian || a.square || a.footway, a.house_number].filter(Boolean).join(' ');
   const city = a.city || a.town || a.village || a.municipality || '';
   return [street, city].filter(Boolean).join(', ') || j.display_name || '';
 }
-async function newAt(lat, lng, preset = {}) {
-  lat = r6(lat); lng = r6(lng);
-  openForm({ lat, lng, ...preset });
-  if (preset.address) return;
-  try {
-    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=pl`)).json();
-    if (editing && !editing.id && editing.lat === lat && editing.lng === lng) {
-      if (!F('address').value) F('address').value = fmtAddr(j);
-      if (!F('name').value && j.name) F('name').value = j.name;
-    }
-  } catch {}
-}
+$('#delBtn').onclick = () => {
+  const p = editing?.id && places.find(x => x.id === editing.id);
+  if (!p || !confirm(`Usunąć „${p.name}”?`)) return;
+  places = places.filter(x => x.id !== p.id);
+  editing = null; $('#dlg').close('del');
+  save(); clearSheet(); renderAll(); toast('Usunięto');
+};
 $('#dlg').addEventListener('close', () => {
   if ($('#dlg').returnValue !== 'ok' || !editing) { editing = null; return; }
   const data = { name: F('name').value.trim() || 'Bez nazwy', category: F('category').value || 'inne',
@@ -894,28 +1100,6 @@ $('#dlg').addEventListener('close', () => {
   editing = null;
   save(); renderAll(); select(p.id);
   toast(isNew ? `Dodano do: ${catById(p.category).label}` : 'Zapisano');
-});
-
-let geoTimer;
-$('#geoq').addEventListener('input', e => {
-  clearTimeout(geoTimer);
-  const q = e.target.value.trim();
-  $('#pickHelp').hidden = q.length > 0;
-  if (q.length < 3) { $('#results').innerHTML = ''; return; }
-  geoTimer = setTimeout(async () => {
-    try {
-      const c = map.getCenter();
-      const res = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=pl&q=${encodeURIComponent(q)}&viewbox=${c.lng - 1},${c.lat + 1},${c.lng + 1},${c.lat - 1}`)).json();
-      $('#results').innerHTML = res.length ? res.map((x, i) => `<button data-i="${i}">${esc(x.display_name)}</button>`).join('') : '<div class="muted">Brak wyników</div>';
-      $('#results').onclick = ev => {
-        const x = res[ev.target.closest('[data-i]')?.dataset.i];
-        if (!x) return;
-        stopPick();
-        map.flyTo({ center: [+x.lon, +x.lat], zoom: 17, duration: 900 });
-        newAt(+x.lat, +x.lon, { name: x.name || '', address: fmtAddr(x) });
-      };
-    } catch { $('#results').innerHTML = '<div class="muted">Błąd wyszukiwania</div>'; }
-  }, 600);
 });
 
 /* ---------- import / eksport ---------- */
@@ -951,15 +1135,14 @@ $('#resetBtn').onclick = async () => {
   apply(await loadFromRepo());
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
   setDirty(false); filter = 'all';
-  closeMenu(); select(null); renderAll(); fitAll();
+  closeMenu(); clearSheet(); renderAll(); fitAll();
 };
 
 /* ---------- klawiatura, toast, start ---------- */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || $('#dlg').open) return;
   if ($('#drawer').classList.contains('open')) closeMenu();
-  else if (picking) stopPick();
-  else if (selectedId) select(null);
+  else if (preview || selectedId) clearSheet();
 });
 let toastTimer;
 function toast(msg) {
