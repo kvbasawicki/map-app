@@ -79,7 +79,18 @@
   #chips::-webkit-scrollbar{display:none}
   #chips .chip{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow);color:var(--fg)}
   #chips .chip.on{background:var(--fg);color:var(--solid)}
-  body.searching #chips{display:none}
+  body.searching #chips,body.searching #dayPop{display:none}
+  .daychip svg{margin:0 -2px}
+  #dayPop{border-radius:20px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;animation:drop .2s var(--ease)}
+  #dayPop .chip{background:var(--faint);color:var(--fg)}
+  #dayPop .chip.on{background:var(--fg);color:var(--solid)}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .days button{height:42px;border-radius:13px;background:var(--faint);font-weight:600;font-size:13.5px;color:var(--muted);transition:.15s}
+  .days button.on{background:var(--fg);color:var(--solid)}
+  .dpre{display:flex;gap:6px;margin-top:8px}
+  .dpre button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+  .hintf{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .it .a .dd{font-weight:600;color:var(--fg);opacity:.75}
 
   #sr{border-radius:22px;max-height:min(62vh,520px);overflow:auto;padding:6px;display:none;animation:drop .2s var(--ease)}
   body.searching #sr{display:block}
@@ -256,6 +267,7 @@
     <label class="sp glass"><span data-i="search"></span><input id="sq" placeholder="Szukaj lub wklej link Google Maps" autocomplete="off" enterkeyhint="search"><button class="ib" id="sClear" hidden aria-label="Wyczyść"></button></label>
   </div>
   <div id="chips"></div>
+  <div id="dayPop" class="glass" hidden></div>
   <div id="sr" class="glass"></div>
 </div>
 
@@ -303,6 +315,7 @@
       <div class="gh">Wyświetlanie</div>
       <div class="opts">
       <label class="opt"><span data-i="star"></span><span class="ot"><b>Punkty na mapie</b><small>Sklepy, restauracje, atrakcje</small></span><input type="checkbox" id="optPoi" class="sw2"></label>
+      <label class="opt"><span data-i="city"></span><span class="ot"><b>Nazwy miejscowości</b><small>Miasta, wsie i dzielnice</small></span><input type="checkbox" id="optPlaces" class="sw2"></label>
       <label class="opt"><span data-i="moon"></span><span class="ot"><b>Ciemna mapa</b><small>Gdy telefon jest w trybie ciemnym</small></span><input type="checkbox" id="optDark" class="sw2"></label>
       </div>
     </div>
@@ -315,6 +328,7 @@
     <h2 id="dlgTitle">Nowe miejsce</h2>
     <label class="fld"><span>Nazwa</span><input name="name" required placeholder="np. Biuro, ulubiona kawiarnia"></label>
     <div class="fld"><span>Kategoria</span><div class="chips" id="catSeg"></div><input type="hidden" name="category"></div>
+    <div class="fld"><span>Dni</span><div class="days" id="daySeg"></div><small class="hintf">Nic nie zaznaczaj, jeśli miejsce jest aktualne codziennie.</small></div>
     <label class="fld"><span>Adres</span><input name="address" placeholder="Uzupełni się automatycznie"></label>
     <label class="fld"><span>Notatki</span><textarea name="notes" rows="3" placeholder="Godziny, kod do domofonu…"></textarea></label>
     <label class="fld"><span>Link</span><input name="url" placeholder="https://" inputmode="url" autocapitalize="off"></label>
@@ -389,6 +403,8 @@ const ICON = {
   me: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>',
   target: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
   link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  city: '<path d="M3 21V9l6-3v15M9 21V4l8 3v14M17 21v-8l4 2v6M2 21h20"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
@@ -470,6 +486,7 @@ function normPlaces(arr) {
       const c = p.category ? String(p.category) : 'inne';
       if (!cats.some(x => x.id === c)) cats.splice(Math.max(0, cats.findIndex(x => x.id === 'inne')), 0, { id: c, label: c.charAt(0).toUpperCase() + c.slice(1), color: nextColor() });
       return { id: String(p.id || uid()), name: String(p.name || 'Bez nazwy'), category: c, lat: +p.lat, lng: +p.lng,
+        days: Array.isArray(p.days) ? [...new Set(p.days.map(Number).filter(d => d >= 0 && d <= 6))] : [],
         address: p.address || '', notes: p.notes || '', url: p.url || '', createdAt: p.createdAt || new Date().toISOString() };
     });
 }
@@ -517,7 +534,7 @@ const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 let styleMode = 'map';
 try { styleMode = localStorage.getItem(STYLE_KEY) || 'map'; } catch {}
 if (!STYLES[styleMode]) styleMode = 'map';
-let opts = { poi: true, darkMap: false };
+let opts = { poi: true, darkMap: false, placeNames: true };
 try { opts = { ...opts, ...JSON.parse(localStorage.getItem(OPTS_KEY) || '{}') }; } catch {}
 const saveOpts = () => { try { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); } catch {} };
 const useDark = () => opts.darkMap && darkMQ.matches;
@@ -545,9 +562,9 @@ function scaleVal(v) {
   if (v && Array.isArray(v.stops)) return { ...v, stops: v.stops.map(([z, s]) => [z, typeof s === 'number' ? s * TEXT_SCALE : s]) };
   return v;
 }
-let poiLayers = [];
+let poiLayers = [], placeLayers = [];
 map.on('style.load', () => {
-  poiLayers = [];
+  poiLayers = []; placeLayers = [];
   for (const l of map.getStyle().layers || []) {
     if (l.type !== 'symbol' || !l.layout?.['text-field']) continue;
     try { map.setLayoutProperty(l.id, 'text-size', scaleVal(l.layout['text-size'] ?? 16)); } catch {}
@@ -556,11 +573,13 @@ map.on('style.load', () => {
       try { map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:pl'], ['get', 'name:latin'], ['get', 'name']]); } catch {}
     }
     if (l['source-layer'] === 'poi') poiLayers.push(l.id);
+    if (l['source-layer'] === 'place') placeLayers.push(l.id);
   }
   applyPoi();
 });
 function applyPoi() {
   poiLayers.forEach(id => { try { map.setLayoutProperty(id, 'visibility', opts.poi ? 'visible' : 'none'); } catch {} });
+  placeLayers.forEach(id => { try { map.setLayoutProperty(id, 'visibility', opts.placeNames ? 'visible' : 'none'); } catch {} });
 }
 function applyStyle() {
   document.body.classList.toggle('darkmap', useDark() || styleMode === 'sat');
@@ -628,6 +647,7 @@ map.on('touchmove', e => { if (lpStart && (Math.abs(e.point.x - lpStart.x) > 8 |
 map.on('contextmenu', e => { if (!touch) dropAt(e.lngLat.lat, e.lngLat.lng); });
 map.on('click', e => {
   if (Date.now() - lpFired < 900) return;
+  if (!$('#dayPop').hidden) { $('#dayPop').hidden = true; return; }
   if (document.body.classList.contains('searching')) { closeSearch(); return; }
   const f = poiAt(e.point);
   if (f) return poiPreview(f, e.lngLat);
@@ -819,18 +839,60 @@ $('#sr').addEventListener('click', e => {
   }
 });
 
+/* ---------- dni tygodnia ---------- */
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const DAY_SHORT = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'];
+const DAY_LONG = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+let dayFilter = null, formDays = new Set();
+function fmtDays(days, long) {
+  const set = new Set(days), idx = DAY_ORDER.filter(d => set.has(d)).map(d => DAY_ORDER.indexOf(d));
+  if (idx.length === 7) return 'Codziennie';
+  if (idx.length === 5 && idx.join() === '0,1,2,3,4') return long ? 'Poniedziałek – piątek' : 'Pn–Pt';
+  if (idx.length === 2 && idx.join() === '5,6') return 'Weekendy';
+  if (long && idx.length === 1) return DAY_LONG[DAY_ORDER[idx[0]]];
+  const runs = [];
+  idx.forEach(i => { const r = runs[runs.length - 1]; r && r[1] === i - 1 ? r[1] = i : runs.push([i, i]); });
+  return runs.map(([a, b]) => a === b ? DAY_SHORT[DAY_ORDER[a]] : b === a + 1 ? `${DAY_SHORT[DAY_ORDER[a]]}, ${DAY_SHORT[DAY_ORDER[b]]}` : `${DAY_SHORT[DAY_ORDER[a]]}–${DAY_SHORT[DAY_ORDER[b]]}`).join(', ');
+}
+function renderDaySeg() {
+  $('#daySeg').innerHTML = DAY_ORDER.map(d => `<button type="button" class="${formDays.has(d) ? 'on' : ''}" data-d="${d}">${DAY_SHORT[d]}</button>`).join('');
+  $('#daySeg').nextElementSibling.textContent = formDays.size ? `Wybrano: ${fmtDays([...formDays], true)}` : 'Nic nie zaznaczaj, jeśli miejsce jest aktualne codziennie.';
+}
+$('#daySeg').addEventListener('click', e => {
+  const d = e.target.closest('[data-d]')?.dataset.d; if (d == null) return;
+  formDays.has(+d) ? formDays.delete(+d) : formDays.add(+d);
+  renderDaySeg();
+});
+function renderDayPop() {
+  const today = new Date().getDay();
+  $('#dayPop').innerHTML = `<button class="chip ${dayFilter == null ? 'on' : ''}" data-f="all">Każdy dzień</button>` +
+    `<button class="chip ${dayFilter === today ? 'on' : ''}" data-f="${today}">Dziś</button>` +
+    DAY_ORDER.map(d => `<button class="chip ${dayFilter === d && d !== today ? 'on' : ''}" data-f="${d}">${DAY_SHORT[d]}</button>`).join('');
+}
+$('#dayPop').addEventListener('click', e => {
+  const f = e.target.closest('[data-f]')?.dataset.f; if (f == null) return;
+  dayFilter = f === 'all' ? null : +f;
+  $('#dayPop').hidden = true;
+  renderChips(); renderMarkers(); fitAll();
+  if (dayFilter != null) { const n = visibleOnMap().length; toast(`${n} ${plural(n)} na ten dzień`); }
+});
+
 /* ---------- renderowanie ---------- */
 const counts = () => places.reduce((m, p) => (m[p.category] = (m[p.category] || 0) + 1, m), {});
-const visibleOnMap = () => places.filter(p => filter === 'all' || p.category === filter);
+const onDay = p => dayFilter == null || !p.days?.length || p.days.includes(dayFilter);
+const visibleOnMap = () => places.filter(p => (filter === 'all' || p.category === filter) && onDay(p));
 
 function renderChips() {
   const n = counts(), bar = $('#chips');
   bar.hidden = !places.length;
-  bar.innerHTML = `<button class="chip ${filter === 'all' ? 'on' : ''}" data-k="all">Wszystkie</button>` +
+  const today = new Date().getDay();
+  const dayLbl = dayFilter == null ? 'Każdy dzień' : dayFilter === today ? `Dziś · ${DAY_SHORT[dayFilter]}` : DAY_LONG[dayFilter];
+  bar.innerHTML = `<button class="chip daychip ${dayFilter != null ? 'on' : ''}" data-day="1">${svg('cal', 15)}${dayLbl}${svg('down', 13)}</button>` + `<button class="chip ${filter === 'all' ? 'on' : ''}" data-k="all">Wszystkie</button>` +
     cats.filter(c => n[c.id] || filter === c.id).map(c =>
       `<button class="chip ${filter === c.id ? 'on' : ''}" data-k="${esc(c.id)}" style="--c:${c.color}"><i></i>${esc(c.label)}</button>`).join('');
 }
 $('#chips').addEventListener('click', e => {
+  if (e.target.closest('[data-day]')) { $('#dayPop').hidden = !$('#dayPop').hidden; renderDayPop(); return; }
   const k = e.target.closest('.chip')?.dataset.k; if (!k) return;
   filter = filter === k && k !== 'all' ? 'all' : k;
   renderChips(); renderMarkers(); fitAll();
@@ -840,7 +902,7 @@ function renderList() {
   $('#count').textContent = `${places.length} ${plural(places.length)}`;
   const vis = places;
   const item = p => `<button class="it" data-id="${esc(p.id)}" style="--c:${cat(p).color}"><span class="av"><i></i></span>
-    <span class="tx"><div class="t">${esc(p.name)}</div><div class="a">${esc(p.address || coords(p))}</div></span>
+    <span class="tx"><div class="t">${esc(p.name)}</div><div class="a">${p.days?.length ? `<b class="dd">${fmtDays(p.days)}</b> · ` : ''}${esc(p.address || coords(p))}</div></span>
     <span class="dist" data-id="${esc(p.id)}">${me ? km(dist(me, p)) : ''}</span></button>`;
   const sort = a => a.sort((x, y) => x.name.localeCompare(y.name, 'pl'));
   const html = cats.map(c => {
@@ -947,6 +1009,7 @@ function renderSheet() {
         <div class="rows">
           ${meRow(p)}
           ${home ? row('home', `${km(home.d)} od: ${esc(home.h.name)}`) : ''}
+          ${p.days?.length ? row('cal', fmtDays(p.days, true)) : ''}
           ${p.notes ? row('note', esc(p.notes)) : ''}
           ${p.url ? row('link', `<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(host)}</a>`) : ''}
           ${row('pin', `<span class="coords">${coords(p)}</span>`)}
@@ -1021,6 +1084,8 @@ $('#drawer').addEventListener('click', e => { if (!e.target.closest('#more, #mor
 document.querySelector('.tabs').onclick = e => { const t = e.target.closest('button')?.dataset.tab; if (t) setTab(t); };
 $('#optPoi').checked = opts.poi;
 $('#optDark').checked = opts.darkMap;
+$('#optPlaces').checked = opts.placeNames;
+$('#optPlaces').onchange = e => { opts.placeNames = e.target.checked; saveOpts(); applyPoi(); };
 $('#optPoi').onchange = e => { opts.poi = e.target.checked; saveOpts(); applyPoi(); toast(opts.poi ? 'Punkty na mapie włączone' : 'Punkty na mapie ukryte'); };
 $('#optDark').onchange = e => { opts.darkMap = e.target.checked; saveOpts(); applyStyle(); };
 $('#list').addEventListener('click', e => { const id = e.target.closest('.it')?.dataset.id; if (id) { closeMenu(); select(id); } });
@@ -1112,6 +1177,7 @@ function openForm(p) {
   const c = p.category && cats.some(x => x.id === p.category) ? p.category : (filter !== 'all' ? filter : lastCat && cats.some(x => x.id === lastCat) ? lastCat : cats[0].id);
   F('category').value = c;
   mountCatPicker($('#catSeg'), c, id => { F('category').value = id; });
+  formDays = new Set(p.days || []); renderDaySeg();
   F('address').value = p.address || '';
   F('notes').value = p.notes || '';
   F('url').value = p.url || '';
@@ -1134,7 +1200,7 @@ $('#delBtn').onclick = () => {
 };
 $('#dlg').addEventListener('close', () => {
   if ($('#dlg').returnValue !== 'ok' || !editing) { editing = null; return; }
-  const data = { name: F('name').value.trim() || 'Bez nazwy', category: F('category').value || 'inne',
+  const data = { name: F('name').value.trim() || 'Bez nazwy', category: F('category').value || 'inne', days: [...formDays],
     address: F('address').value.trim(), notes: F('notes').value.trim(), url: F('url').value.trim() };
   let p = editing.id && places.find(x => x.id === editing.id);
   const isNew = !p;
