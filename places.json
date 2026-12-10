@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "id": "praca",
+      "label": "Praca",
+      "color": "#4f7cff"
+    },
+    {
+      "id": "mieszkanie",
+      "label": "Mieszkanie",
+      "color": "#22a06b"
+    },
+    {
+      "id": "landmark",
+      "label": "Landmarki",
+      "color": "#f5a524"
+    },
+    {
+      "id": "inne",
+      "label": "Inne",
+      "color": "#9b7bff"
+    }
+  ],
+  "places": []
+}
