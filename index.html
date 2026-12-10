@@ -71,6 +71,9 @@
   #ctl .ib{color:var(--fg)}
   #ctl hr{border:0;height:1px;background:var(--line);margin:2px 6px}
   @media (pointer:coarse){#zin,#zout,#ctl hr{display:none}}
+  /* OpenStreetMap wyciszony do minimalistycznego stylu; w trybie ciemnym odwrócony */
+  .osm-light{filter:saturate(.45) contrast(.95) brightness(1.04)}
+  .osm-dark{filter:invert(1) hue-rotate(180deg) saturate(.35) brightness(.9) contrast(.9)}
   .leaflet-control-attribution{background:transparent!important;font-size:10px!important;color:var(--muted)!important;margin-bottom:var(--sb)!important}
   .leaflet-control-attribution a{color:inherit!important}
   .leaflet-tooltip{background:var(--solid);color:var(--fg);border:0;border-radius:8px;box-shadow:var(--shadow);font:500 12px Inter,sans-serif;padding:4px 9px}
@@ -289,6 +292,9 @@ const DEFAULT_CATS = [
 ];
 const PALETTE = ['#4f7cff', '#22a06b', '#f5a524', '#f0506e', '#9b7bff', '#14b8c4', '#ff7a1a', '#e054c8', '#64748b', '#a3b81a'];
 const START_VIEW = { center: [52.2297, 21.0122], zoom: 12 }; // Warszawa
+// Opcjonalnie: darmowy klucz z https://carto.com/basemaps/apikey (ładniejsza, minimalistyczna mapa).
+// Zostaw pusty, żeby używać OpenStreetMap (działa bez klucza).
+const CARTO_KEY = '';
 const STORAGE_KEY = 'moje-miejsca:v2';
 const DIRTY_KEY = 'moje-miejsca:dirty';
 const HOME_CAT = 'mieszkanie'; // od tej kategorii liczona jest odległość „od domu”
@@ -441,9 +447,16 @@ if (!window.L) {
   throw new Error('Leaflet not loaded');
 }
 const map = L.map('map', { zoomControl: false }).setView(START_VIEW.center, START_VIEW.zoom);
-const carto = s => L.tileLayer(`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, {
+const ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const carto = st => L.tileLayer(`https://basemaps.cartocdn.com/${st}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
+  maxZoom: 20, attribution: ATTR_OSM + ' &copy; <a href="https://carto.com/">CARTO</a>',
+});
+const osm = cls => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, className: cls, attribution: ATTR_OSM,
+});
 const LAYERS = {
-  light: carto('rastertiles/voyager'), dark: carto('dark_all'),
+  light: CARTO_KEY ? carto('rastertiles/voyager') : osm('osm-light'),
+  dark: CARTO_KEY ? carto('rastertiles/dark_all') : osm('osm-dark'),
   sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' }),
 };
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
