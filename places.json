@@ -4,11 +4,11 @@
     {
       "id": "praca",
       "label": "Praca",
-      "color": "#4f7cff"
+      "color": "#f0506e"
     },
     {
       "id": "mieszkanie",
-      "label": "Mieszkanie",
+      "label": "Domki",
       "color": "#22a06b"
     },
     {
@@ -17,10 +17,172 @@
       "color": "#f5a524"
     },
     {
+      "id": "miejscowki",
+      "label": "Miejscówki",
+      "color": "#f5a524"
+    },
+    {
       "id": "inne",
-      "label": "Inne",
+      "label": "Pracka Dzióbek",
       "color": "#9b7bff"
     }
   ],
-  "places": []
+  "places": [
+    {
+      "id": "mxhk8db5qbkl1",
+      "name": "Dom",
+      "category": "mieszkanie",
+      "lat": 51.804612,
+      "lng": 19.451323,
+      "days": [],
+      "address": "Makowa 19, Łódź",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T12:55:35.009Z"
+    },
+    {
+      "id": "mxhk8wi1l8zkd",
+      "name": "Dzióbek 💜",
+      "category": "mieszkanie",
+      "lat": 52.096207,
+      "lng": 21.043287,
+      "days": [],
+      "address": "Saturna 67, Józefosław",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T12:55:59.881Z"
+    },
+    {
+      "id": "mxhkak5lz8not",
+      "name": "Wooltura",
+      "category": "praca",
+      "lat": 51.76664,
+      "lng": 19.452576,
+      "days": [
+        5,
+        6
+      ],
+      "address": "Wólczańska 40/42, Łódź",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T12:57:17.193Z"
+    },
+    {
+      "id": "mxho4bynm8l5w",
+      "name": "Starbucks São Paulo",
+      "category": "miejscowki",
+      "lat": 52.102462,
+      "lng": 21.019527,
+      "days": [],
+      "address": "Puławska, Mysiadło",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T14:44:25.106Z"
+    },
+    {
+      "id": "mxhokeq1snted",
+      "name": "PKP Piaseczno",
+      "category": "miejscowki",
+      "lat": 52.066827,
+      "lng": 21.017942,
+      "days": [],
+      "address": "Dworcowa, Piaseczno",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T14:56:55.177Z"
+    },
+    {
+      "id": "mxhol8siy7ufb",
+      "name": "Kino // Lego",
+      "category": "inne",
+      "lat": 52.073507,
+      "lng": 21.01461,
+      "days": [
+        1,
+        4
+      ],
+      "address": "Jana Pawła II 55, Piaseczno",
+      "notes": "Poniedziałek - Lego\nCzwartek - Kino",
+      "url": "",
+      "createdAt": "2026-12-10T14:57:34.146Z"
+    },
+    {
+      "id": "mxi53xwi3w5m9",
+      "name": "Warszawa Zachodnia",
+      "category": "miejscowki",
+      "lat": 52.220157,
+      "lng": 20.965172,
+      "days": [],
+      "address": "Aleje Jerozolimskie 142, Warszawa",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T22:40:00.354Z"
+    },
+    {
+      "id": "mxi578w9417dj",
+      "name": "Lego",
+      "category": "inne",
+      "lat": 52.064843,
+      "lng": 21.028556,
+      "days": [
+        4
+      ],
+      "address": "Świętojańska, Piaseczno",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T22:42:34.569Z"
+    },
+    {
+      "id": "mxi5ab23ckb1v",
+      "name": "Lego",
+      "category": "inne",
+      "lat": 52.037452,
+      "lng": 20.942994,
+      "days": [
+        2
+      ],
+      "address": "",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T22:44:57.339Z"
+    },
+    {
+      "id": "mxi5bm8iv7t3p",
+      "name": "Szycie",
+      "category": "inne",
+      "lat": 52.091396,
+      "lng": 21.000774,
+      "days": [
+        4
+      ],
+      "address": "",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T22:45:58.482Z"
+    },
+    {
+      "id": "mxi5xgr7bb4bz",
+      "name": "Łódź Fabryczna",
+      "category": "miejscowki",
+      "lat": 51.769554,
+      "lng": 19.469611,
+      "days": [],
+      "address": "Krzysztofa Kieślowskiego, Łódź",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-10T23:02:57.811Z"
+    },
+    {
+      "id": "mxidk6i69tpuy",
+      "name": "Mieszkanie",
+      "category": "mieszkanie",
+      "lat": 51.77604,
+      "lng": 19.480355,
+      "days": [],
+      "address": "Doktora Stefana Kopcińskiego 15, Łódź",
+      "notes": "",
+      "url": "",
+      "createdAt": "2026-12-11T02:36:34.926Z"
+    }
+  ]
 }
