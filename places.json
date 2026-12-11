@@ -4,7 +4,7 @@
     {
       "id": "praca",
       "label": "Praca",
-      "color": "#4f7cff"
+      "color": "#f0506e"
     },
     {
       "id": "mieszkanie",
@@ -18,7 +18,7 @@
     },
     {
       "id": "inne",
-      "label": "Inne",
+      "label": "Praca Dzióbek",
       "color": "#9b7bff"
     }
   ],
