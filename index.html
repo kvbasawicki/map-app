@@ -80,7 +80,16 @@
   #chips .chip{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow);color:var(--fg)}
   #chips .chip.on{background:var(--fg);color:var(--solid)}
   body.searching #chips,body.searching #dayPop,body.searching #mbar{display:none}
-  body.measuring #chips,body.measuring #dayPop{display:none}
+  body.measuring #chips,body.measuring #dayPop,body.moving #chips,body.moving #dayPop,body.moving #sheet,body.moving #fabs{display:none!important}
+  #mvbar{border-radius:20px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;animation:drop .2s var(--ease)}
+  #mvbar .mi2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(10,132,255,.14);color:var(--blue);flex:none}
+  #mvbar .tx{flex:1;min-width:0}
+  #mvbar .t{font-weight:600;font-size:14.5px}
+  #mvbar .a{font-size:12.5px;color:var(--muted)}
+  .pill.blue{background:var(--blue)!important;color:#fff;height:38px;padding:0 16px;border-radius:12px;font-weight:600}
+  .mk.moving{cursor:grab}
+  .mk.sel.moving::after{content:"";position:absolute;inset:-14px;border-radius:50%;background:none;opacity:1;border:2.5px dashed var(--c);animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
   #mbar{border-radius:20px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;animation:drop .2s var(--ease)}
   #mbar .mi2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(10,132,255,.14);color:var(--blue);flex:none}
   #mbar .tx{flex:1;min-width:0}
@@ -105,6 +114,17 @@
   .cmr .cv{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;line-height:1.25}
   .cmr .cv small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
   .cmnote{font-size:13px;color:var(--muted);padding:4px 8px 8px;line-height:1.45}
+  .syncst{display:flex;align-items:center;gap:12px;padding:12px 0}
+  .sdot{width:12px;height:12px;border-radius:50%;flex:none;margin:0 6px;background:var(--line)}
+  .sdot.ok{background:#34c759;box-shadow:0 0 0 4px rgba(52,199,89,.18)}
+  .sdot.busy{background:var(--blue);animation:blink 1s ease-in-out infinite}
+  .sdot.error{background:var(--danger)}
+  @keyframes blink{50%{opacity:.3}}
+  #syncForm{border-top:1px solid var(--line);padding-top:12px}
+  .fld2{display:block;margin-bottom:10px}
+  .fld2>span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .fld2 input{width:100%;height:46px;border:0;border-radius:13px;background:var(--raised);padding:0 13px;outline:0;box-shadow:inset 0 0 0 1px var(--line)}
+  .fld2 input:focus{box-shadow:inset 0 0 0 1.5px var(--fg)}
   .abt{display:flex;align-items:center;gap:12px;padding:12px 0}
   .bnotes{border-top:1px solid var(--line);padding:10px 0 12px}
   .bnh{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
@@ -299,6 +319,11 @@
   </div>
   <div id="chips"></div>
   <div id="dayPop" class="glass" hidden></div>
+  <div id="mvbar" class="glass" hidden>
+    <span class="mi2" id="mvIcon"></span>
+    <span class="tx"><div class="t">Przenoszenie pinezki</div><div class="a">Przeciągnij ją w nowe miejsce</div></span>
+    <button class="pill blue" id="mvDone">Gotowe</button>
+  </div>
   <div id="mbar" class="glass" hidden>
     <span class="mi2">RULER</span>
     <span class="tx"><div class="t">Od: <span id="mbarFrom"></span></div><div class="a">Stuknij drugi punkt na mapie albo pinezkę</div></span>
@@ -355,6 +380,17 @@
       <label class="opt"><span data-i="city"></span><span class="ot"><b>Nazwy miejscowości</b><small>Miasta, wsie i dzielnice</small></span><input type="checkbox" id="optPlaces" class="sw2"></label>
       <label class="opt"><span data-i="moon"></span><span class="ot"><b>Ciemna mapa</b><small>Gdy telefon jest w trybie ciemnym</small></span><input type="checkbox" id="optDark" class="sw2"></label>
       </div>
+      <div class="gh">Synchronizacja</div>
+      <div class="opts">
+        <div class="syncst"><span class="sdot" id="syncDot"></span><span class="ot"><b id="syncTitle"></b><small id="syncSub"></small></span><button class="pill" id="syncNowBtn" hidden>Teraz</button></div>
+        <div id="syncForm">
+          <label class="fld2"><span>Repozytorium</span><input id="syncRepo" placeholder="login/nazwa-repo" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <label class="fld2"><span>Token GitHub</span><input id="syncToken" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <button class="primary" id="syncConnect" style="width:100%">Połącz</button>
+          <div class="cmnote" style="padding:10px 2px 12px">Token utworzysz na GitHubie: Settings → Developer settings → Fine-grained tokens. Daj dostęp tylko do tego repozytorium i uprawnienie Contents: Read and write. Token zostaje tylko na tym urządzeniu.</div>
+        </div>
+        <button class="ghost danger" id="syncOff" hidden style="padding:0;height:44px">Rozłącz to urządzenie</button>
+      </div>
       <div class="gh">O aplikacji</div>
       <div class="opts">
         <div class="abt"><span class="logo"></span><span class="ot"><b>Mappka</b><small id="buildInfo"></small></span></div>
@@ -376,6 +412,7 @@
     <label class="fld"><span>Link</span><input name="url" placeholder="https://" inputmode="url" autocapitalize="off"></label>
     <div class="dfoot">
       <button type="button" class="ghost danger" id="delBtn" hidden>Usuń</button>
+      <button type="button" class="ghost" id="moveBtn" hidden>Przenieś</button>
       <span class="sp1"></span>
       <button class="ghost" value="cancel" formnovalidate>Anuluj</button>
       <button class="primary" value="ok">Zapisz</button>
@@ -390,12 +427,12 @@
    WERSJA — przy każdej aktualizacji zwiększ numer i opisz zmiany
    ========================================================= */
 const BUILD = {
-  number: 1,
+  number: 3,
   date: '11.12.2026',
   notes: [
-    'Dojazdy z domu i z pracy w karcie miejsca (pieszo, rowerem, autem)',
-    'Mierzenie odległości i trasy między dwoma punktami',
-    'Numer wersji w Ustawieniach',
+    'Synchronizacja między urządzeniami przez GitHub (Ustawienia → Synchronizacja)',
+    'Zmiany z iPhone’a i Maca łączą się automatycznie, bez nadpisywania',
+    'Build 2: bezpieczne przenoszenie pinezek (Edytuj → Przenieś)',
   ],
 };
 
@@ -494,6 +531,7 @@ function dist(a, b) {
 let cats = [], places = [];
 let filter = 'all', selectedId = null, preview = null, editing = null, lastCat = null;
 let me = null;
+let movingId = null, pendingMove = false;
 
 document.querySelectorAll('[data-i]').forEach(el => el.outerHTML = svg(el.dataset.i, 19));
 $('#menuBtn').innerHTML = svg('menu', 22) + '<span class="dot" id="menuDot" hidden></span>';
@@ -549,7 +587,7 @@ function normPlaces(arr) {
       if (!cats.some(x => x.id === c)) cats.splice(Math.max(0, cats.findIndex(x => x.id === 'inne')), 0, { id: c, label: c.charAt(0).toUpperCase() + c.slice(1), color: nextColor() });
       return { id: String(p.id || uid()), name: String(p.name || 'Bez nazwy'), category: c, lat: +p.lat, lng: +p.lng,
         days: Array.isArray(p.days) ? [...new Set(p.days.map(Number).filter(d => d >= 0 && d <= 6))] : [],
-        address: p.address || '', notes: p.notes || '', url: p.url || '', createdAt: p.createdAt || new Date().toISOString() };
+        address: p.address || '', notes: p.notes || '', url: p.url || '', createdAt: p.createdAt != null ? p.createdAt : new Date().toISOString() };
     });
 }
 function fromGeoJSON(fc) {
@@ -572,6 +610,7 @@ function setDirty(v) {
 function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: cats, places })); } catch {}
   setDirty(true);
+  scheduleSync();
 }
 async function loadFromRepo() {
   try {
@@ -586,6 +625,100 @@ function apply(d) {
   ensureInne();
   places = normPlaces(d.places);
 }
+
+/* ---------- synchronizacja przez GitHub (jeden places.json dla wszystkich urządzeń) ---------- */
+const SYNC_KEY = 'mappka:sync', BASE_KEY = 'mappka:syncBase';
+let syncCfg = null, syncBusy = false, syncAgain = false, syncTimer = null, syncState = { s: 'off', at: null, msg: '' };
+try { syncCfg = JSON.parse(localStorage.getItem(SYNC_KEY)); } catch {}
+const syncOn = () => !!(syncCfg?.repo && syncCfg?.token);
+const b64enc = str => { const b = new TextEncoder().encode(str); let s = ''; b.forEach(x => s += String.fromCharCode(x)); return btoa(s); };
+const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const ghUrl = () => `https://api.github.com/repos/${syncCfg.repo}/contents/${syncCfg.path || 'places.json'}`;
+const ghHeaders = () => ({ Authorization: `Bearer ${syncCfg.token}`, Accept: 'application/vnd.github+json' });
+const deviceName = () => /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Mac/.test(navigator.userAgent) ? 'Mac' : 'przeglądarka';
+function ghError(status) {
+  return status === 401 ? 'Nieprawidłowy albo wygasły token' : status === 403 ? 'Token nie ma uprawnień do zapisu' : status === 404 ? 'Nie znaleziono repozytorium' : `Błąd GitHub (${status})`;
+}
+async function ghGet() {
+  const r = await fetch(`${ghUrl()}?ref=${syncCfg.branch || 'main'}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+  if (r.status === 404) return { sha: null, data: { categories: null, places: [] } };
+  if (!r.ok) throw new Error(ghError(r.status));
+  const j = await r.json();
+  return { sha: j.sha, data: unpack(JSON.parse(b64dec(j.content || '') || '{}')) };
+}
+async function ghPut(data, sha) {
+  const body = { message: `Mappka: aktualizacja z ${deviceName()}`, content: b64enc(JSON.stringify({ version: 2, ...data }, null, 2)), branch: syncCfg.branch || 'main' };
+  if (sha) body.sha = sha;
+  const r = await fetch(ghUrl(), { method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) { const e = new Error('conflict'); e.conflict = true; throw e; }
+  if (!r.ok) throw new Error(ghError(r.status));
+}
+// wersja „czysta” danych (bez zgadywania), żeby porównania były stabilne
+function cleanData(d) {
+  return {
+    categories: normCats(d.categories),
+    places: (Array.isArray(d.places) ? d.places : []).filter(p => p && p.id && isFinite(p.lat) && isFinite(p.lng)).map(p => ({
+      id: String(p.id), name: String(p.name || 'Bez nazwy'), category: String(p.category || 'inne'), lat: +p.lat, lng: +p.lng,
+      days: Array.isArray(p.days) ? [...new Set(p.days.map(Number))].sort() : [],
+      address: p.address || '', notes: p.notes || '', url: p.url || '', createdAt: p.createdAt || '' })),
+  };
+}
+// łączenie trzystronne: zmiany z tego urządzenia (względem ostatniej synchronizacji) wygrywają, resztę bierzemy z repo
+function mergeList(base, local, remote) {
+  const B = new Map((base || []).map(x => [x.id, JSON.stringify(x)])), L = new Map(local.map(x => [x.id, x])), Rm = new Map(remote.map(x => [x.id, x]));
+  const ids = [...new Set([...remote.map(x => x.id), ...local.map(x => x.id)])];
+  return ids.map(id => (JSON.stringify(L.get(id)) !== B.get(id) ? L.get(id) : Rm.get(id))).filter(Boolean);
+}
+function merge3(base, local, remote) {
+  const c = mergeList(base?.categories, local.categories, remote.categories);
+  const i = c.findIndex(x => x.id === 'inne');
+  if (i >= 0) c.push(c.splice(i, 1)[0]);
+  return { categories: c, places: mergeList(base?.places, local.places, remote.places) };
+}
+function setSync(s, msg = '') {
+  syncState = { s, msg, at: s === 'ok' ? new Date() : syncState.at };
+  renderSyncUI();
+}
+function scheduleSync(delay = 2500) {
+  if (!syncOn()) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, delay);
+}
+async function syncNow() {
+  if (!syncOn()) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true; setSync('busy');
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { sha, data } = await ghGet();
+      const remote = cleanData(data), local = cleanData({ categories: cats, places });
+      let base = null;
+      try { base = JSON.parse(localStorage.getItem(BASE_KEY)); } catch {}
+      const merged = merge3(base, local, remote);
+      if (!merged.categories.length) merged.categories = cleanData({ categories: DEFAULT_CATS }).categories;
+      const mj = JSON.stringify(merged);
+      if (mj !== JSON.stringify(local)) {
+        apply(merged);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: cats, places })); } catch {}
+        if (selectedId && !places.some(p => p.id === selectedId)) clearSheet();
+        renderAll();
+      }
+      if (mj !== JSON.stringify(remote)) {
+        try { await ghPut(merged, sha); } catch (e) { if (e.conflict) continue; throw e; }
+      }
+      try { localStorage.setItem(BASE_KEY, mj); } catch {}
+      setDirty(false); setSync('ok');
+      break;
+    }
+  } catch (e) {
+    setSync('error', e.message === 'Failed to fetch' ? 'Brak połączenia z internetem' : e.message);
+  } finally {
+    syncBusy = false;
+    if (syncAgain) { syncAgain = false; scheduleSync(300); }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+addEventListener('focus', () => syncNow());
+setInterval(() => { if (document.visibilityState === 'visible' && !syncBusy) syncNow(); }, 45000);
 
 /* ---------- mapa ---------- */
 if (!window.maplibregl) {
@@ -704,13 +837,14 @@ map.on('touchstart', e => {
   if (e.originalEvent.touches.length !== 1) return clearLP();
   lpStart = e.point; const ll = e.lngLat;
   clearLP();
+  if (movingId) return;
   lpTimer = setTimeout(() => { lpFired = Date.now(); navigator.vibrate?.(12); if (measuring()) return setMeasureB({ lat: ll.lat, lng: ll.lng, name: 'Punkt na mapie' }); dropAt(ll.lat, ll.lng); }, 500);
 });
 map.on('touchmove', e => { if (lpStart && (Math.abs(e.point.x - lpStart.x) > 8 || Math.abs(e.point.y - lpStart.y) > 8)) clearLP(); });
 ['touchend', 'touchcancel', 'movestart', 'zoomstart'].forEach(ev => map.on(ev, clearLP));
 map.on('contextmenu', e => { if (touch) return; if (measuring()) return setMeasureB({ lat: e.lngLat.lat, lng: e.lngLat.lng, name: 'Punkt na mapie' }); dropAt(e.lngLat.lat, e.lngLat.lng); });
 map.on('click', e => {
-  if (Date.now() - lpFired < 900) return;
+  if (Date.now() - lpFired < 900 || movingId) return;
   if (!$('#dayPop').hidden) { $('#dayPop').hidden = true; return; }
   if (document.body.classList.contains('searching')) { closeSearch(); return; }
   const f = poiAt(e.point);
@@ -727,7 +861,7 @@ map.on('mousemove', e => { if (!touch) map.getCanvas().style.cursor = poiAt(e.po
 let tmpMarker = null, previewToken = 0;
 function dropAt(lat, lng) { closeSearch(); showPreview({ kind: 'drop', lat, lng }); }
 function showPreview(pv) {
-  endMeasure(); setRoute(null); activeRoute = null;
+  endMove(true); endMeasure(); setRoute(null); activeRoute = null;
   selectedId = null;
   history.replaceState(null, '', location.pathname + location.search);
   preview = { ...pv, lat: r6(pv.lat), lng: r6(pv.lng), token: ++previewToken };
@@ -757,7 +891,7 @@ async function reverseGeocode(pv) {
   } catch { if (preview && preview.token === pv.token) { preview.address = '—'; renderSheet(); } }
 }
 function clearSheet() {
-  endMeasure(); setRoute(null); activeRoute = null;
+  endMove(true); endMeasure(); setRoute(null); activeRoute = null;
   selectedId = null; preview = null;
   tmpMarker?.remove();
   history.replaceState(null, '', location.pathname + location.search);
@@ -1101,7 +1235,7 @@ $('#chips').addEventListener('click', e => {
 });
 
 function renderList() {
-  $('#count').textContent = `${places.length} ${plural(places.length)}`;
+  renderCount();
   const vis = places;
   const item = p => `<button class="it" data-id="${esc(p.id)}" style="--c:${cat(p).color}"><span class="av"><i></i></span>
     <span class="tx"><div class="t">${esc(p.name)}</div><div class="a">${p.days?.length ? `<b class="dd">${fmtDays(p.days)}</b> · ` : ''}${esc(p.address || coords(p))}</div></span>
@@ -1139,15 +1273,15 @@ function renderMarkers() {
     el.style.setProperty('--c', cat(p).color);
     el.innerHTML = isSel ? `<span class="lbl">${esc(p.name)}</span>` : `<span class="nm">${esc(p.name)}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); if (measuring()) return setMeasureB({ lat: p.lat, lng: p.lng, name: p.name }); select(p.id); });
-    const m = new maplibregl.Marker({ element: el, draggable: isSel }).setLngLat([p.lng, p.lat]).addTo(map);
-    if (isSel) {
-      el.style.zIndex = 5;
-      m.on('dragend', () => {
-        const ll = m.getLngLat();
-        p.lat = r6(ll.lat); p.lng = r6(ll.lng);
-        save(); renderSheet(); toast('Przeniesiono pinezkę');
-      });
-    }
+    const moving = movingId === p.id;
+    if (moving) el.classList.add('moving');
+    const m = new maplibregl.Marker({ element: el, draggable: moving }).setLngLat([p.lng, p.lat]).addTo(map);
+    if (isSel) el.style.zIndex = 5;
+    if (moving) m.on('dragend', () => {
+      const ll = m.getLngLat();
+      p.lat = r6(ll.lat); p.lng = r6(ll.lng);
+      save(); navigator.vibrate?.(8);
+    });
     markers.push(m);
   });
 }
@@ -1243,6 +1377,7 @@ function renderSheet() {
   el.hidden = !open;
   document.documentElement.style.setProperty('--sheet', open && mobile() ? el.offsetHeight + 'px' : '0px');
   renderHint();
+  tmpMarker?.setDraggable?.(!activeRoute);
   if (open && !measure?.b) fillCommutes(preview || p);
 }
 addEventListener('resize', () => renderSheet());
@@ -1254,6 +1389,7 @@ function renderHint() {
 function renderAll() { renderChips(); renderList(); renderCats(); renderMarkers(); renderSheet(); }
 
 function select(id) {
+  if (movingId && movingId !== id) endMove(true);
   endMeasure(); setRoute(null); activeRoute = null;
   preview = null; tmpMarker?.remove();
   selectedId = id;
@@ -1310,8 +1446,49 @@ document.querySelector('.tabs').onclick = e => { const t = e.target.closest('but
 $('#optPoi').checked = opts.poi;
 $('#optDark').checked = opts.darkMap;
 $('#buildInfo').textContent = `Build ${BUILD.number} · ${BUILD.date}`;
+function renderSyncUI() {
+  const on = syncOn(), st = syncState;
+  const time = st.at ? st.at.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('#syncForm').hidden = on; $('#syncOff').hidden = !on; $('#syncNowBtn').hidden = !on || st.s === 'busy';
+  $('#syncDot').className = 'sdot ' + (!on ? 'off' : st.s);
+  $('#syncTitle').textContent = !on ? 'Wyłączona' : st.s === 'busy' ? 'Synchronizuję…' : st.s === 'error' ? 'Problem z synchronizacją' : st.s === 'ok' ? 'Zsynchronizowano' : 'Włączona';
+  $('#syncSub').textContent = !on ? 'Dane są zapisane tylko na tym urządzeniu' : st.s === 'error' ? st.msg : `${syncCfg.repo}${time ? ' · ' + time : ''}`;
+  const cs = $('#count'); if (cs) cs.dataset.sync = on ? (st.s === 'error' ? ' · ⚠︎ brak synchronizacji' : ' · zsynchronizowane') : '';
+  renderCount();
+}
+function renderCount() { const cs = $('#count'); if (cs) cs.textContent = `${places.length} ${plural(places.length)}${cs.dataset.sync || ''}`; }
+(() => { // podpowiedź repozytorium z adresu strony
+  const h = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
+  if (h.endsWith('.github.io')) $('#syncRepo').value = `${h.split('.')[0]}/${seg || h}`;
+})();
+$('#syncConnect').onclick = async () => {
+  const repo = $('#syncRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), token = $('#syncToken').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast('Uzupełnij repozytorium i token');
+  $('#syncConnect').textContent = 'Sprawdzam…';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(ghError(r.status));
+    const j = await r.json();
+    if (j.permissions && !j.permissions.push) throw new Error('Token nie ma uprawnień do zapisu');
+    syncCfg = { repo, token, branch: j.default_branch || 'main', path: 'places.json' };
+    try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); localStorage.removeItem(BASE_KEY); } catch {}
+    $('#syncToken').value = '';
+    toast('Połączono — synchronizuję');
+    await syncNow();
+  } catch (e) { toast(e.message === 'Failed to fetch' ? 'Brak połączenia z internetem' : e.message); }
+  finally { $('#syncConnect').textContent = 'Połącz'; renderSyncUI(); }
+};
+$('#syncOff').onclick = () => {
+  if (!confirm('Rozłączyć synchronizację na tym urządzeniu? Miejsca zostaną na urządzeniu, ale zmiany przestaną trafiać na inne.')) return;
+  syncCfg = null;
+  try { localStorage.removeItem(SYNC_KEY); localStorage.removeItem(BASE_KEY); } catch {}
+  setSync('off');
+};
+$('#syncNowBtn').onclick = () => syncNow();
+renderSyncUI();
 $('#buildNotes').innerHTML = BUILD.notes.map(n => `<li>${esc(n)}</li>`).join('');
 document.querySelector('#mbar .mi2').innerHTML = svg('ruler', 19);
+$('#mvIcon').innerHTML = svg('pin', 19);
 $('#optPlaces').checked = opts.placeNames;
 $('#optPlaces').onchange = e => { opts.placeNames = e.target.checked; saveOpts(); applyPoi(); };
 $('#optPoi').onchange = e => { opts.poi = e.target.checked; saveOpts(); applyPoi(); toast(opts.poi ? 'Punkty na mapie włączone' : 'Punkty na mapie ukryte'); };
@@ -1409,7 +1586,7 @@ const renderSheetVar = () => document.documentElement.style.setProperty('--sheet
 function openForm(p) {
   editing = p;
   $('#dlgTitle').textContent = p.id ? 'Edytuj miejsce' : 'Nowe miejsce';
-  $('#delBtn').hidden = !p.id;
+  $('#delBtn').hidden = $('#moveBtn').hidden = !p.id;
   F('name').value = p.name || '';
   const c = p.category && cats.some(x => x.id === p.category) ? p.category : (filter !== 'all' ? filter : lastCat && cats.some(x => x.id === lastCat) ? lastCat : cats[0].id);
   F('category').value = c;
@@ -1447,8 +1624,26 @@ $('#dlg').addEventListener('close', () => {
   if (filter !== 'all' && filter !== p.category) filter = 'all';
   editing = null;
   save(); renderAll(); select(p.id);
+  if (pendingMove) { pendingMove = false; return startMove(p.id); }
   toast(isNew ? `Dodano do: ${catById(p.category).label}` : 'Zapisano');
 });
+// świadome przenoszenie pinezki (zamiast przeciągania zawsze)
+$('#moveBtn').onclick = () => { pendingMove = true; $('#dlg').close('ok'); };
+function startMove(id) {
+  movingId = id; activeRoute = null; setRoute(null);
+  document.body.classList.add('moving');
+  $('#mvbar').hidden = false;
+  renderMarkers();
+}
+function endMove(silent) {
+  if (!movingId) return;
+  const id = movingId; movingId = null;
+  document.body.classList.remove('moving');
+  $('#mvbar').hidden = true;
+  renderMarkers();
+  if (!silent) { routeCache.clear(); renderSheet(); toast('Zapisano nowe położenie'); }
+}
+$('#mvDone').onclick = () => endMove();
 
 /* ---------- import / eksport ---------- */
 $('#exportBtn').onclick = () => {
@@ -1504,6 +1699,7 @@ function toast(msg) {
   apply(saved || await loadFromRepo());
   try { setDirty(localStorage.getItem(DIRTY_KEY) === '1'); } catch {}
   renderAll(); updateLocBtn();
+  if (syncOn()) syncNow();
   const h = decodeURIComponent(location.hash.slice(1));
   if (h && places.some(p => p.id === h)) select(h);
   else fitAll(false);
