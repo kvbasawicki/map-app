@@ -4,11 +4,11 @@
     {
       "id": "praca",
       "label": "Praca",
-      "color": "#f0506e"
+      "color": "#4f7cff"
     },
     {
       "id": "mieszkanie",
-      "label": "Domki",
+      "label": "Mieszkanie",
       "color": "#22a06b"
     },
     {
@@ -23,7 +23,7 @@
     },
     {
       "id": "inne",
-      "label": "Pracka Dzióbek",
+      "label": "Inne",
       "color": "#9b7bff"
     }
   ],
