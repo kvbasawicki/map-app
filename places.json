@@ -17,6 +17,11 @@
       "color": "#f5a524"
     },
     {
+      "id": "pociagi",
+      "label": "Pociągi",
+      "color": "#e054c8"
+    },
+    {
       "id": "inne",
       "label": "Praca Dzióbek",
       "color": "#9b7bff"
